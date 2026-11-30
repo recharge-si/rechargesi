@@ -335,6 +335,48 @@
     }
   },
   "sections": {
+    "recharge_filters": {
+      "filters": "Filtri",
+      "clear_all": "Počisti vse",
+      "clear": "Počisti",
+      "close": "Zapri",
+      "empty": "Noben izdelek ne ustreza izbranim filtrom.",
+      "yes": "Da",
+      "no": "Ne",
+      "vendor": "Proizvajalec",
+      "price": "Cena",
+      "availability": "Zaloga",
+      "in_stock": "Na zalogi",
+      "sold_out": "Razprodano",
+      "min": "Od",
+      "max": "Do",
+      "show_less": "Pokaži manj",
+      "remove_filter": "Odstrani filter {{ label }}",
+      "sort_label": "Razvrsti:",
+      "sort_featured": "Priporočeno",
+      "sort_price_asc": "Cena, od najnižje",
+      "sort_price_desc": "Cena, od najvišje",
+      "sort_title_asc": "Ime, A–Ž",
+      "sort_title_desc": "Ime, Ž–A",
+      "count": {
+        "one": "{{ count }} izdelek",
+        "two": "{{ count }} izdelka",
+        "few": "{{ count }} izdelki",
+        "other": "{{ count }} izdelkov"
+      },
+      "show_results": {
+        "one": "Prikaži {{ count }} izdelek",
+        "two": "Prikaži {{ count }} izdelka",
+        "few": "Prikaži {{ count }} izdelke",
+        "other": "Prikaži {{ count }} izdelkov"
+      },
+      "show_all": {
+        "one": "Pokaži vse ({{ count }})",
+        "two": "Pokaži vse ({{ count }})",
+        "few": "Pokaži vse ({{ count }})",
+        "other": "Pokaži vse ({{ count }})"
+      }
+    },
     "header": {
       "announcement": "Obvestilo",
       "menu": "Meni",

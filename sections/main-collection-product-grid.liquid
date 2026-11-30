@@ -38,10 +38,23 @@
   }
 {%- endstyle -%}
 
+{%- liquid
+  # Browser filters (snippets/recharge-filters.liquid): every product on one page, so only for
+  # collections that fit in Shopify's 250-per-page maximum. Larger ones keep Search & Discovery.
+  assign rf_on = false
+  if section.settings.recharge_filters and collection.products_count > 1 and collection.products_count <= 250
+    assign rf_on = true
+  endif
+  assign page_size = section.settings.products_per_page
+  if rf_on
+    assign page_size = 250
+  endif
+-%}
+
 <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
-  {%- paginate collection.products by section.settings.products_per_page -%}
+  {%- paginate collection.products by page_size -%}
     {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
-    {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
+    {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' and rf_on == false -%}
       <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
         <form class="facets-vertical-form" id="FacetSortForm">
           <div class="facet-filters sorting caption">
@@ -80,7 +93,9 @@
     <div class="{% if section.settings.filter_type == 'vertical' %} facets-vertical page-width{% endif %}">
       {{ 'component-facets.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
-      {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+      {%- if rf_on -%}
+        {% render 'recharge-filters', grid_id: 'product-grid' %}
+      {%- elsif section.settings.enable_filtering or section.settings.enable_sorting -%}
         <aside
           aria-labelledby="verticalTitle"
           class="facets-wrapper{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}"
@@ -157,6 +172,9 @@
                     quick_add: section.settings.quick_add,
                     section_id: section.id
                   %}
+                  {%- if rf_on -%}
+                    {% render 'recharge-filter-item', product: product %}
+                  {%- endif -%}
                 </li>
                 {%- assign skip_card_product_styles = true -%}
               {%- endfor -%}
@@ -380,6 +398,13 @@
       "id": "enable_sorting",
       "default": true,
       "label": "t:sections.main-collection-product-grid.settings.enable_sorting.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "recharge_filters",
+      "default": true,
+      "label": "Recharge filters",
+      "info": "Filters from the product setup, run in the browser, with no limit on how many. Used on collections of up to 250 products; larger ones use the filters above."
     },
     {
       "type": "header",
