@@ -1,0 +1,2230 @@
+{
+ "defs": {
+  "control_line_count": {
+   "label": {
+    "en": "Lines",
+    "sl": "Število linij"
+   },
+   "kind": "range"
+  },
+  "volume_l": {
+   "label": {
+    "en": "Volume",
+    "sl": "Volumen"
+   },
+   "kind": "range",
+   "unit": "L"
+  },
+  "board_construction": {
+   "label": {
+    "en": "Construction",
+    "sl": "Konstrukcija"
+   },
+   "kind": "list"
+  },
+  "fin_box_types": {
+   "label": {
+    "en": "Fin box",
+    "sl": "Fin box"
+   },
+   "kind": "list",
+   "options": {
+    "power_box": {
+     "en": "Power Box",
+     "sl": "Power Box"
+    },
+    "tuttle": {
+     "en": "Tuttle",
+     "sl": "Tuttle"
+    },
+    "deep_tuttle": {
+     "en": "Deep Tuttle",
+     "sl": "Deep Tuttle"
+    },
+    "us_box": {
+     "en": "US Box",
+     "sl": "US Box"
+    },
+    "slot_box": {
+     "en": "Slot Box",
+     "sl": "Slot Box"
+    },
+    "mini_tuttle": {
+     "en": "Mini Tuttle Box",
+     "sl": "Mini Tuttle Box"
+    }
+   }
+  },
+  "foil_mount": {
+   "label": {
+    "en": "Foil mount",
+    "sl": "Pritrditev foila"
+   },
+   "kind": "list",
+   "options": {
+    "deep_tuttle": {
+     "en": "Deep Tuttle",
+     "sl": "Deep Tuttle"
+    },
+    "tuttle": {
+     "en": "Tuttle",
+     "sl": "Tuttle"
+    },
+    "plate_tracks": {
+     "en": "Plate / twin tracks",
+     "sl": "Plošča / dvojna vodila"
+    },
+    "proprietary": {
+     "en": "Proprietary system",
+     "sl": "Lastniški sistem"
+    }
+   }
+  },
+  "adjustable": {
+   "label": {
+    "en": "Adjustable",
+    "sl": "Nastavljive"
+   },
+   "kind": "bool"
+  },
+  "length_cm": {
+   "label": {
+    "en": "Length",
+    "sl": "Dolžina"
+   },
+   "kind": "range",
+   "unit": "cm"
+  },
+  "core_thickness_mm": {
+   "label": {
+    "en": "Neoprene thickness",
+    "sl": "Debelina neoprena"
+   },
+   "kind": "range",
+   "unit": "mm"
+  },
+  "boot_height": {
+   "label": {
+    "en": "Boot height",
+    "sl": "Višina čevlja"
+   },
+   "kind": "list",
+   "options": {
+    "low": {
+     "en": "Low",
+     "sl": "Nizki"
+    },
+    "high": {
+     "en": "High",
+     "sl": "Visoki"
+    }
+   }
+  },
+  "buoyancy_n": {
+   "label": {
+    "en": "Buoyancy",
+    "sl": "Vzgon"
+   },
+   "kind": "range",
+   "unit": "N"
+  },
+  "sleeve_length": {
+   "label": {
+    "en": "Sleeves",
+    "sl": "Rokavi"
+   },
+   "kind": "list",
+   "options": {
+    "none": {
+     "en": "Sleeveless",
+     "sl": "Brez rokavov"
+    },
+    "short": {
+     "en": "Short sleeves",
+     "sl": "Kratki rokavi"
+    },
+    "long": {
+     "en": "Long sleeves",
+     "sl": "Dolgi rokavi"
+    }
+   }
+  },
+  "leg_length": {
+   "label": {
+    "en": "Legs",
+    "sl": "Hlačnice"
+   },
+   "kind": "list",
+   "options": {
+    "short": {
+     "en": "Short legs",
+     "sl": "Kratke hlačnice"
+    },
+    "long": {
+     "en": "Long legs",
+     "sl": "Dolge hlačnice"
+    },
+    "over_knee": {
+     "en": "Over knee",
+     "sl": "Čez kolena"
+    },
+    "three_quarter": {
+     "en": "Three-quarter legs",
+     "sl": "Tričetrtinske hlačnice"
+    }
+   }
+  },
+  "hood_included": {
+   "label": {
+    "en": "Hood",
+    "sl": "S kapuco"
+   },
+   "kind": "bool"
+  },
+  "rider_mass_max_kg": {
+   "label": {
+    "en": "Max rider weight",
+    "sl": "Največja teža"
+   },
+   "kind": "range",
+   "unit": "kg"
+  },
+  "strut_count": {
+   "label": {
+    "en": "Struts",
+    "sl": "Število strutov"
+   },
+   "kind": "range"
+  },
+  "carbon_percent": {
+   "label": {
+    "en": "Carbon content",
+    "sl": "Delež karbona"
+   },
+   "kind": "range",
+   "unit": "%"
+  },
+  "boot_toe_design": {
+   "label": {
+    "en": "Toe",
+    "sl": "Prsti"
+   },
+   "kind": "list",
+   "options": {
+    "round": {
+     "en": "Round toe",
+     "sl": "Okrogli prsti"
+    },
+    "split": {
+     "en": "Split toe",
+     "sl": "Ločen palec"
+    },
+    "internal_split": {
+     "en": "Internal split toe",
+     "sl": "Notranje ločen palec"
+    }
+   }
+  },
+  "glove_palm_design": {
+   "label": {
+    "en": "Palm",
+    "sl": "Dlan"
+   },
+   "kind": "list",
+   "options": {
+    "open": {
+     "en": "Open palm",
+     "sl": "Odprta dlan"
+    },
+    "closed": {
+     "en": "Closed palm",
+     "sl": "Zaprta dlan"
+    }
+   }
+  },
+  "glove_fingers": {
+   "label": {
+    "en": "Glove type",
+    "sl": "Tip rokavic"
+   },
+   "kind": "list",
+   "options": {
+    "five": {
+     "en": "Five fingers",
+     "sl": "Pet prstov"
+    },
+    "mitten": {
+     "en": "Mittens",
+     "sl": "Palčniki"
+    },
+    "three": {
+     "en": "Three-finger / lobster",
+     "sl": "Trije prsti"
+    },
+    "fingerless": {
+     "en": "Fingerless",
+     "sl": "Brez prstov"
+    }
+   }
+  },
+  "garment_cut": {
+   "label": {
+    "en": "Fit",
+    "sl": "Kroj"
+   },
+   "kind": "list",
+   "options": {
+    "slim": {
+     "en": "Slim",
+     "sl": "Ozek kroj"
+    },
+    "regular": {
+     "en": "Regular",
+     "sl": "Običajen kroj"
+    },
+    "relaxed": {
+     "en": "Relaxed",
+     "sl": "Sproščen kroj"
+    },
+    "oversized": {
+     "en": "Oversized",
+     "sl": "Zelo širok kroj"
+    },
+    "compression": {
+     "en": "Compression",
+     "sl": "Kompresijski kroj"
+    }
+   }
+  },
+  "width_cm": {
+   "label": {
+    "en": "Width",
+    "sl": "Širina"
+   },
+   "kind": "range",
+   "unit": "cm"
+  },
+  "foil_approved": {
+   "label": {
+    "en": "Foil ready",
+    "sl": "Foil ready"
+   },
+   "kind": "bool"
+  },
+  "canopy_area": {
+   "label": {
+    "en": "Sail size",
+    "sl": "Velikost jadra"
+   },
+   "kind": "range",
+   "unit": "m²"
+  },
+  "has_cambers": {
+   "label": {
+    "en": "Cambers",
+    "sl": "Kemberji"
+   },
+   "kind": "bool"
+  },
+  "mast_bend_curve": {
+   "label": {
+    "en": "Bend curve",
+    "sl": "Krivulja"
+   },
+   "kind": "list",
+   "options": {
+    "constant": {
+     "en": "Constant",
+     "sl": "Constant"
+    },
+    "constant_fl": {
+     "en": "Constant FL curve",
+     "sl": "Konstantna FL krivulja"
+    },
+    "constant_fh": {
+     "en": "Constant FH curve",
+     "sl": "Konstantna FH krivulja"
+    },
+    "flex_top": {
+     "en": "Flex top",
+     "sl": "Flex top"
+    },
+    "hard_top": {
+     "en": "Hard top",
+     "sl": "Hard top"
+    },
+    "other": {
+     "en": "Other manufacturer curve",
+     "sl": "Druga proizvajalčeva krivulja"
+    }
+   }
+  },
+  "boom_range": {
+   "label": {
+    "en": "Boom size",
+    "sl": "Velikost loka"
+   },
+   "kind": "list",
+   "options": {
+    "140_190": {
+     "en": "140-190 cm",
+     "sl": "140-190 cm"
+    },
+    "140_200": {
+     "en": "140-200 cm",
+     "sl": "140-200 cm"
+    },
+    "150_200": {
+     "en": "150-200 cm",
+     "sl": "150-200 cm"
+    },
+    "160_210": {
+     "en": "160-210 cm",
+     "sl": "160-210 cm"
+    },
+    "160_220": {
+     "en": "160-220 cm",
+     "sl": "160-220 cm"
+    },
+    "170_220": {
+     "en": "170-220 cm",
+     "sl": "170-220 cm"
+    },
+    "180_230": {
+     "en": "180-230 cm",
+     "sl": "180-230 cm"
+    },
+    "200_250": {
+     "en": "200-250 cm",
+     "sl": "200-250 cm"
+    }
+   }
+  },
+  "materials": {
+   "label": {
+    "en": "Material",
+    "sl": "Material"
+   },
+   "kind": "list",
+   "options": {
+    "carbon": {
+     "en": "Carbon",
+     "sl": "Karbon"
+    },
+    "aluminium": {
+     "en": "Aluminium",
+     "sl": "Aluminij"
+    },
+    "fibreglass": {
+     "en": "Fibreglass",
+     "sl": "Steklena vlakna"
+    },
+    "g10": {
+     "en": "G10",
+     "sl": "G10"
+    },
+    "stainless_steel": {
+     "en": "Stainless steel",
+     "sl": "Nerjavno jeklo"
+    },
+    "plastic": {
+     "en": "Plastic",
+     "sl": "Plastika"
+    },
+    "other": {
+     "en": "Other",
+     "sl": "Drugo"
+    },
+    "neoprene": {
+     "en": "Neoprene",
+     "sl": "Neopren"
+    },
+    "polyester": {
+     "en": "Polyester",
+     "sl": "Poliester"
+    },
+    "nylon": {
+     "en": "Nylon",
+     "sl": "Najlon"
+    },
+    "cotton": {
+     "en": "Cotton",
+     "sl": "Bombaž"
+    },
+    "wood": {
+     "en": "Wood",
+     "sl": "Les"
+    },
+    "rubber": {
+     "en": "Rubber",
+     "sl": "Guma"
+    },
+    "eva": {
+     "en": "EVA foam",
+     "sl": "EVA pena"
+    },
+    "titanium": {
+     "en": "Titanium",
+     "sl": "Titan"
+    },
+    "pvc": {
+     "en": "PVC",
+     "sl": "PVC"
+    },
+    "elastane": {
+     "en": "Elastane",
+     "sl": "Elastan"
+    },
+    "paper": {
+     "en": "Paper",
+     "sl": "Papir"
+    },
+    "silicone": {
+     "en": "Silicone",
+     "sl": "Silikon"
+    }
+   }
+  },
+  "extension_length_class": {
+   "label": {
+    "en": "Extension length",
+    "sl": "Dolžina podaljška"
+   },
+   "kind": "list",
+   "options": {
+    "up_to_30": {
+     "en": "Up to 30 cm",
+     "sl": "Do 30 cm"
+    },
+    "over_30": {
+     "en": "Over 30 cm",
+     "sl": "Nad 30 cm"
+    }
+   }
+  },
+  "fin_box": {
+   "label": {
+    "en": "Fin box",
+    "sl": "Fin box"
+   },
+   "kind": "list",
+   "options": {
+    "power_box": {
+     "en": "Power Box",
+     "sl": "Power Box"
+    },
+    "tuttle": {
+     "en": "Tuttle",
+     "sl": "Tuttle"
+    },
+    "deep_tuttle": {
+     "en": "Deep Tuttle",
+     "sl": "Deep Tuttle"
+    },
+    "us_box": {
+     "en": "US Box",
+     "sl": "US Box"
+    },
+    "slot_box": {
+     "en": "Slot Box",
+     "sl": "Slot Box"
+    },
+    "mini_tuttle": {
+     "en": "Mini Tuttle Box",
+     "sl": "Mini Tuttle Box"
+    }
+   }
+  },
+  "fit": {
+   "label": {
+    "en": "For",
+    "sl": "Za"
+   },
+   "kind": "list",
+   "options": {
+    "mens": {
+     "en": "Men's",
+     "sl": "Moški"
+    },
+    "womens": {
+     "en": "Women's",
+     "sl": "Ženski"
+    },
+    "unisex": {
+     "en": "Unisex",
+     "sl": "Unisex"
+    },
+    "kids": {
+     "en": "Kids",
+     "sl": "Otroški"
+    }
+   }
+  },
+  "apparel_size": {
+   "label": {
+    "en": "Size",
+    "sl": "Velikost"
+   },
+   "kind": "list",
+   "options": {
+    "28": {
+     "en": "28",
+     "sl": "28"
+    },
+    "30": {
+     "en": "30",
+     "sl": "30"
+    },
+    "32": {
+     "en": "32",
+     "sl": "32"
+    },
+    "34": {
+     "en": "34",
+     "sl": "34"
+    },
+    "36": {
+     "en": "36",
+     "sl": "36"
+    },
+    "38": {
+     "en": "38",
+     "sl": "38"
+    },
+    "40": {
+     "en": "40",
+     "sl": "40"
+    },
+    "42": {
+     "en": "42",
+     "sl": "42"
+    },
+    "44": {
+     "en": "44",
+     "sl": "44"
+    },
+    "46": {
+     "en": "46",
+     "sl": "46"
+    },
+    "48": {
+     "en": "48",
+     "sl": "48"
+    },
+    "50": {
+     "en": "50",
+     "sl": "50"
+    },
+    "52": {
+     "en": "52",
+     "sl": "52"
+    },
+    "54": {
+     "en": "54",
+     "sl": "54"
+    },
+    "56": {
+     "en": "56",
+     "sl": "56"
+    },
+    "58": {
+     "en": "58",
+     "sl": "58"
+    },
+    "60": {
+     "en": "60",
+     "sl": "60"
+    },
+    "116": {
+     "en": "116",
+     "sl": "116"
+    },
+    "128": {
+     "en": "128",
+     "sl": "128"
+    },
+    "140": {
+     "en": "140",
+     "sl": "140"
+    },
+    "152": {
+     "en": "152",
+     "sl": "152"
+    },
+    "164": {
+     "en": "164",
+     "sl": "164"
+    },
+    "176": {
+     "en": "176",
+     "sl": "176"
+    },
+    "xxs": {
+     "en": "XXS",
+     "sl": "XXS"
+    },
+    "xs": {
+     "en": "XS",
+     "sl": "XS"
+    },
+    "xs_s": {
+     "en": "XS/S",
+     "sl": "XS/S"
+    },
+    "s": {
+     "en": "S",
+     "sl": "S"
+    },
+    "s_m": {
+     "en": "S/M",
+     "sl": "S/M"
+    },
+    "m": {
+     "en": "M",
+     "sl": "M"
+    },
+    "m_l": {
+     "en": "M/L",
+     "sl": "M/L"
+    },
+    "l": {
+     "en": "L",
+     "sl": "L"
+    },
+    "l_xl": {
+     "en": "L/XL",
+     "sl": "L/XL"
+    },
+    "xl": {
+     "en": "XL",
+     "sl": "XL"
+    },
+    "xxl": {
+     "en": "XXL",
+     "sl": "XXL"
+    },
+    "xxxl": {
+     "en": "XXXL",
+     "sl": "XXXL"
+    },
+    "one_size": {
+     "en": "One size",
+     "sl": "Univerzalna velikost"
+    },
+    "xxxs": {
+     "en": "XXXS",
+     "sl": "XXXS"
+    },
+    "ms": {
+     "en": "MS",
+     "sl": "MS"
+    },
+    "mt": {
+     "en": "MT",
+     "sl": "MT"
+    },
+    "ls": {
+     "en": "LS",
+     "sl": "LS"
+    },
+    "lt": {
+     "en": "LT",
+     "sl": "LT"
+    },
+    "xls": {
+     "en": "XLS",
+     "sl": "XLS"
+    },
+    "xlt": {
+     "en": "XLT",
+     "sl": "XLT"
+    },
+    "4xl": {
+     "en": "4XL",
+     "sl": "4XL"
+    }
+   }
+  },
+  "harness_line_length": {
+   "label": {
+    "en": "Line length",
+    "sl": "Dolžina zank"
+   },
+   "kind": "list",
+   "unit": "in",
+   "options": {
+    "in_20": {
+     "en": "20\"",
+     "sl": "20\""
+    },
+    "in_22": {
+     "en": "22\"",
+     "sl": "22\""
+    },
+    "in_24": {
+     "en": "24\"",
+     "sl": "24\""
+    },
+    "in_26": {
+     "en": "26\"",
+     "sl": "26\""
+    },
+    "in_28": {
+     "en": "28\"",
+     "sl": "28\""
+    },
+    "in_30": {
+     "en": "30\"",
+     "sl": "30\""
+    },
+    "in_34": {
+     "en": "34\"",
+     "sl": "34\""
+    }
+   }
+  },
+  "base_style": {
+   "label": {
+    "en": "Joint",
+    "sl": "Zglob"
+   },
+   "kind": "list",
+   "options": {
+    "standard": {
+     "en": "Standard",
+     "sl": "Standard"
+    },
+    "cardan": {
+     "en": "Cardan",
+     "sl": "Kardan"
+    }
+   }
+  },
+  "joint_type": {
+   "label": {
+    "en": "Joint type",
+    "sl": "Tip zgloba"
+   },
+   "kind": "list",
+   "options": {
+    "tendon": {
+     "en": "Tendon",
+     "sl": "Tendon"
+    },
+    "rubber": {
+     "en": "Boge (rubber)",
+     "sl": "Boge"
+    },
+    "mechanical": {
+     "en": "Mechanical",
+     "sl": "Mehanski"
+    }
+   }
+  },
+  "model_year": {
+   "label": {
+    "en": "Model year",
+    "sl": "Letnik"
+   },
+   "kind": "range"
+  },
+  "foil_mast_cm": {
+   "label": {
+    "en": "Foil mast length",
+    "sl": "Dolžina jambora foila"
+   },
+   "kind": "range",
+   "unit": "cm"
+  },
+  "front_wing_area": {
+   "label": {
+    "en": "Front wing area",
+    "sl": "Površina sprednjega krila"
+   },
+   "kind": "range",
+   "unit": "cm²"
+  },
+  "harness_style": {
+   "label": {
+    "en": "Harness type",
+    "sl": "Tip trapeza"
+   },
+   "kind": "list",
+   "options": {
+    "waist": {
+     "en": "Waist",
+     "sl": "Pasni"
+    },
+    "seat": {
+     "en": "Seat",
+     "sl": "Sedežni"
+    },
+    "hybrid": {
+     "en": "Hybrid",
+     "sl": "Hibridni"
+    }
+   }
+  },
+  "spreader_included": {
+   "label": {
+    "en": "Spreader bar included",
+    "sl": "Z distančnikom"
+   },
+   "kind": "bool"
+  },
+  "bag_purpose": {
+   "label": {
+    "en": "Bag for",
+    "sl": "Torba za"
+   },
+   "kind": "list",
+   "options": {
+    "board": {
+     "en": "Board",
+     "sl": "Deska"
+    },
+    "sail": {
+     "en": "Sail",
+     "sl": "Jadro"
+    },
+    "mast": {
+     "en": "Mast",
+     "sl": "Jambor"
+    },
+    "boom": {
+     "en": "Boom",
+     "sl": "Lok"
+    },
+    "quiver": {
+     "en": "Quiver / multiple items",
+     "sl": "Komplet opreme"
+    },
+    "foil": {
+     "en": "Foil",
+     "sl": "Foil"
+    },
+    "wing": {
+     "en": "Wing",
+     "sl": "Wing"
+    },
+    "kite": {
+     "en": "Kite",
+     "sl": "Kite"
+    },
+    "control_bar": {
+     "en": "Control bar",
+     "sl": "Kite bar"
+    },
+    "small_equipment": {
+     "en": "Small equipment",
+     "sl": "Drobna oprema"
+    }
+   }
+  },
+  "intended_sports": {
+   "label": {
+    "en": "Sport",
+    "sl": "Šport"
+   },
+   "kind": "list",
+   "options": {
+    "windsurf": {
+     "en": "Windsurfing",
+     "sl": "Jadranje na deski"
+    },
+    "wing": {
+     "en": "Wingfoiling",
+     "sl": "Wingfoiling"
+    },
+    "kite": {
+     "en": "Kitesurfing",
+     "sl": "Kajtanje"
+    },
+    "sup": {
+     "en": "Stand-up paddling",
+     "sl": "Supanje"
+    },
+    "surf": {
+     "en": "Surfing",
+     "sl": "Deskanje na valovih"
+    }
+   }
+  },
+  "inflatable": {
+   "label": {
+    "en": "Inflatable",
+    "sl": "Napihljiva"
+   },
+   "kind": "bool"
+  },
+  "handle_style": {
+   "label": {
+    "en": "Handle",
+    "sl": "Ročaj"
+   },
+   "kind": "list",
+   "options": {
+    "soft": {
+     "en": "Soft handles",
+     "sl": "Mehki ročaji"
+    },
+    "rigid": {
+     "en": "Rigid handles",
+     "sl": "Togi ročaji"
+    },
+    "boom": {
+     "en": "Boom",
+     "sl": "Lok"
+    },
+    "hybrid": {
+     "en": "Hybrid handles",
+     "sl": "Hibridni ročaji"
+    }
+   }
+  },
+  "kite_construction": {
+   "label": {
+    "en": "Kite type",
+    "sl": "Tip zmaja"
+   },
+   "kind": "list",
+   "options": {
+    "lei": {
+     "en": "Leading-edge inflatable",
+     "sl": "Napihljiv sprednji rob"
+    },
+    "closed_cell": {
+     "en": "Closed-cell foil kite",
+     "sl": "Zaprte celice"
+    },
+    "open_cell": {
+     "en": "Open-cell foil kite",
+     "sl": "Odprte celice"
+    }
+   }
+  },
+  "control_line_length_m": {
+   "label": {
+    "en": "Line length",
+    "sl": "Dolžina linij"
+   },
+   "kind": "range",
+   "unit": "m"
+  },
+  "adjustable_min_cm": {
+   "label": {
+    "en": "Min paddle length",
+    "sl": "Najmanjša dolžina vesla"
+   },
+   "kind": "range",
+   "unit": "cm"
+  },
+  "adjustable_max_cm": {
+   "label": {
+    "en": "Max paddle length",
+    "sl": "Največja dolžina vesla"
+   },
+   "kind": "range",
+   "unit": "cm"
+  },
+  "leash_style": {
+   "label": {
+    "en": "Leash type",
+    "sl": "Tip leasha"
+   },
+   "kind": "list",
+   "options": {
+    "straight": {
+     "en": "Straight",
+     "sl": "Raven"
+    },
+    "coiled": {
+     "en": "Coiled",
+     "sl": "Spiralen"
+    },
+    "hybrid": {
+     "en": "Hybrid",
+     "sl": "Hibriden"
+    }
+   }
+  },
+  "leash_attachment": {
+   "label": {
+    "en": "Leash attachment",
+    "sl": "Pritrditev leasha"
+   },
+   "kind": "list",
+   "options": {
+    "wrist": {
+     "en": "Wrist",
+     "sl": "Zapestje"
+    },
+    "ankle": {
+     "en": "Ankle",
+     "sl": "Gleženj"
+    },
+    "calf": {
+     "en": "Calf",
+     "sl": "Meča"
+    },
+    "waist": {
+     "en": "Waist",
+     "sl": "Pas"
+    },
+    "harness": {
+     "en": "Harness",
+     "sl": "Trapez"
+    }
+   }
+  },
+  "pump_operation": {
+   "label": {
+    "en": "Pump type",
+    "sl": "Tip tlačilke"
+   },
+   "kind": "list",
+   "options": {
+    "manual": {
+     "en": "Manual",
+     "sl": "Ročna"
+    },
+    "electric": {
+     "en": "Electric",
+     "sl": "Električna"
+    }
+   }
+  },
+  "pump_max_psi": {
+   "label": {
+    "en": "Max pressure",
+    "sl": "Največji tlak"
+   },
+   "kind": "range",
+   "unit": "psi"
+  },
+  "power_connection": {
+   "label": {
+    "en": "Power connection",
+    "sl": "Napajanje"
+   },
+   "kind": "list",
+   "options": {
+    "12v": {
+     "en": "12 V DC",
+     "sl": "12 V DC"
+    },
+    "230v": {
+     "en": "230 V AC",
+     "sl": "230 V AC"
+    },
+    "battery": {
+     "en": "Internal battery",
+     "sl": "Vgrajena baterija"
+    },
+    "usb": {
+     "en": "USB",
+     "sl": "USB"
+    }
+   }
+  },
+  "foil_system": {
+   "label": {
+    "en": "Foil system",
+    "sl": "Sistem foila"
+   },
+   "kind": "list"
+  },
+  "wing_area_cm2": {
+   "label": {
+    "en": "Wing area",
+    "sl": "Površina krila"
+   },
+   "kind": "range",
+   "unit": "cm²"
+  },
+  "aspect_ratio": {
+   "label": {
+    "en": "Aspect ratio",
+    "sl": "Razmerje stranic"
+   },
+   "kind": "range"
+  },
+  "age_group": {
+   "label": {
+    "en": "Age group",
+    "sl": "Starostna skupina"
+   },
+   "kind": "list",
+   "options": {
+    "adult": {
+     "en": "Adult",
+     "sl": "Odrasli"
+    },
+    "junior": {
+     "en": "Junior",
+     "sl": "Otroci in mladostniki"
+    }
+   }
+  },
+  "limb_thickness_mm": {
+   "label": {
+    "en": "Arm and leg thickness",
+    "sl": "Debelina rokavov in hlačnic"
+   },
+   "kind": "range",
+   "unit": "mm"
+  },
+  "entry_system": {
+   "label": {
+    "en": "Zip",
+    "sl": "Zadrga"
+   },
+   "kind": "list",
+   "options": {
+    "back_zip": {
+     "en": "Back zip",
+     "sl": "Zadrga na hrbtu"
+    },
+    "chest_zip": {
+     "en": "Chest zip",
+     "sl": "Zadrga na prsih"
+    },
+    "zip_free": {
+     "en": "Zip free",
+     "sl": "Brez zadrge"
+    },
+    "front_zip": {
+     "en": "Front zip",
+     "sl": "Sprednja zadrga"
+    }
+   }
+  },
+  "footwear_size": {
+   "label": {
+    "en": "Shoe size",
+    "sl": "Številka"
+   },
+   "kind": "range"
+  },
+  "footwear_size_system": {
+   "label": {
+    "en": "Size system",
+    "sl": "Sistem številk"
+   },
+   "kind": "list",
+   "options": {
+    "eu": {
+     "en": "EU",
+     "sl": "EU"
+    },
+    "uk": {
+     "en": "UK",
+     "sl": "UK"
+    },
+    "us_men": {
+     "en": "US men",
+     "sl": "US moški"
+    },
+    "us_women": {
+     "en": "US women",
+     "sl": "US ženske"
+    },
+    "us_junior": {
+     "en": "US junior",
+     "sl": "US otroški"
+    }
+   }
+  },
+  "repair_application": {
+   "label": {
+    "en": "Repairs",
+    "sl": "Za popravilo"
+   },
+   "kind": "list",
+   "options": {
+    "sail": {
+     "en": "Sail",
+     "sl": "Jadro"
+    },
+    "board": {
+     "en": "Board",
+     "sl": "Deska"
+    },
+    "inflatable": {
+     "en": "Inflatable equipment",
+     "sl": "Napihljiva oprema"
+    },
+    "neoprene": {
+     "en": "Neoprene",
+     "sl": "Neopren"
+    },
+    "rig": {
+     "en": "Rig components",
+     "sl": "Deli riga"
+    }
+   }
+  },
+  "transport_purpose": {
+   "label": {
+    "en": "Carries",
+    "sl": "Za prevoz"
+   },
+   "kind": "list",
+   "options": {
+    "roof_rack": {
+     "en": "Roof rack",
+     "sl": "Strešni nosilec"
+    },
+    "tie_down": {
+     "en": "Tie-down strap",
+     "sl": "Pritrdilni trak"
+    },
+    "rack_pad": {
+     "en": "Rack pad",
+     "sl": "Obloga nosilca"
+    },
+    "trolley": {
+     "en": "Trolley",
+     "sl": "Voziček"
+    }
+   }
+  },
+  "spf": {
+   "label": {
+    "en": "SPF",
+    "sl": "SPF"
+   },
+   "kind": "range"
+  },
+  "water_resistant": {
+   "label": {
+    "en": "Water resistant",
+    "sl": "Vodoodporna"
+   },
+   "kind": "bool"
+  },
+  "languages": {
+   "label": {
+    "en": "Language",
+    "sl": "Jezik"
+   },
+   "kind": "list",
+   "options": {
+    "en": {
+     "en": "English",
+     "sl": "Angleščina"
+    },
+    "si": {
+     "en": "Slovenian",
+     "sl": "Slovenščina"
+    },
+    "de": {
+     "en": "German",
+     "sl": "Nemščina"
+    },
+    "it": {
+     "en": "Italian",
+     "sl": "Italijanščina"
+    },
+    "hr": {
+     "en": "Croatian",
+     "sl": "Hrvaščina"
+    },
+    "other": {
+     "en": "Other",
+     "sl": "Drugo"
+    }
+   }
+  },
+  "publication_format": {
+   "label": {
+    "en": "Format",
+    "sl": "Oblika"
+   },
+   "kind": "list",
+   "options": {
+    "paperback": {
+     "en": "Paperback",
+     "sl": "Mehka vezava"
+    },
+    "hardback": {
+     "en": "Hardback",
+     "sl": "Trda vezava"
+    },
+    "digital": {
+     "en": "Digital",
+     "sl": "Digitalno"
+    },
+    "dvd": {
+     "en": "DVD",
+     "sl": "DVD"
+    }
+   }
+  },
+  "rental_duration_h": {
+   "label": {
+    "en": "Rental duration",
+    "sl": "Trajanje najema"
+   },
+   "kind": "range",
+   "unit": "h"
+  },
+  "rental_location": {
+   "label": {
+    "en": "Rental location",
+    "sl": "Lokacija najema"
+   },
+   "kind": "list"
+  },
+  "harness_hook_type": {
+   "label": {
+    "en": "Hook type",
+    "sl": "Tip kljuke"
+   },
+   "kind": "list",
+   "options": {
+    "windsurf": {
+     "en": "Windsurf hook",
+     "sl": "Windsurf kljuka"
+    },
+    "kite": {
+     "en": "Kite hook",
+     "sl": "Kite kljuka"
+    },
+    "rope_slider": {
+     "en": "Sliding rope",
+     "sl": "Drsna vrv"
+    },
+    "wing": {
+     "en": "Wing hook",
+     "sl": "Wing kljuka"
+    },
+    "none": {
+     "en": "No hook supplied",
+     "sl": "Brez priložene kljuke"
+    }
+   }
+  },
+  "polarized_lenses": {
+   "label": {
+    "en": "Polarized",
+    "sl": "Polarizirana"
+   },
+   "kind": "bool"
+  },
+  "lens_category": {
+   "label": {
+    "en": "Lens category",
+    "sl": "Kategorija leč"
+   },
+   "kind": "list",
+   "options": {
+    "0": {
+     "en": "Category 0",
+     "sl": "Kategorija 0"
+    },
+    "1": {
+     "en": "Category 1",
+     "sl": "Kategorija 1"
+    },
+    "2": {
+     "en": "Category 2",
+     "sl": "Kategorija 2"
+    },
+    "3": {
+     "en": "Category 3",
+     "sl": "Kategorija 3"
+    },
+    "4": {
+     "en": "Category 4",
+     "sl": "Kategorija 4"
+    }
+   }
+  },
+  "wing_size_m2": {
+   "label": {
+    "en": "Wing size",
+    "sl": "Velikost winga"
+   },
+   "kind": "range",
+   "unit": "m²"
+  },
+  "kite_size_m2": {
+   "label": {
+    "en": "Kite size",
+    "sl": "Velikost zmaja"
+   },
+   "kind": "range",
+   "unit": "m²"
+  }
+ },
+ "keysByType": {
+  "type_e45d0980": [
+   "p:model_year"
+  ],
+  "type_56354e1a": [
+   "p:model_year"
+  ],
+  "type_a05e6ba4": [
+   "p:model_year"
+  ],
+  "type_733c907b": [
+   "p:model_year",
+   "p:intended_sports"
+  ],
+  "type_4754840d": [
+   "p:model_year"
+  ],
+  "type_6f14e449": [
+   "p:model_year"
+  ],
+  "type_efe7f70a": [
+   "p:model_year"
+  ],
+  "type_80d666d6": [
+   "p:model_year"
+  ],
+  "type_6647ac3b": [
+   "p:model_year"
+  ],
+  "type_b10552fe": [
+   "p:model_year"
+  ],
+  "type_fd666a3f": [
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:intended_sports",
+   "p:age_group"
+  ],
+  "type_d8f6f34c": [
+   "v:volume_l",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "v:foil_approved",
+   "p:model_year"
+  ],
+  "type_cb8d1342": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_62328042": [
+   "p:model_year"
+  ],
+  "type_57e8d1ac": [
+   "v:foil_mount",
+   "v:materials",
+   "p:model_year",
+   "v:foil_mast_cm",
+   "v:front_wing_area",
+   "p:intended_sports",
+   "p:foil_system"
+  ],
+  "type_b1017887": [
+   "p:model_year",
+   "v:inflatable",
+   "v:handle_style",
+   "v:wing_size_m2"
+  ],
+  "type_350d5764": [
+   "v:volume_l",
+   "v:board_construction",
+   "v:fin_box_types",
+   "v:foil_mount",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "p:model_year",
+   "v:inflatable"
+  ],
+  "type_517bd809": [
+   "v:length_cm",
+   "p:model_year",
+   "v:leash_style",
+   "v:leash_attachment"
+  ],
+  "type_ac8a6ee9": [
+   "p:model_year",
+   "p:pump_operation",
+   "v:pump_max_psi",
+   "v:power_connection"
+  ],
+  "type_bb9aed87": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year",
+   "p:bag_purpose",
+   "p:intended_sports"
+  ],
+  "type_0f5dcd9c": [
+   "p:model_year"
+  ],
+  "type_508d52d7": [
+   "p:model_year",
+   "p:intended_sports",
+   "p:foil_system"
+  ],
+  "type_0c338f3f": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year",
+   "p:bag_purpose",
+   "p:intended_sports"
+  ],
+  "type_543f47cd": [
+   "p:model_year",
+   "p:intended_sports",
+   "p:foil_system"
+  ],
+  "type_6ee47177": [
+   "v:volume_l",
+   "v:board_construction",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "p:model_year",
+   "v:inflatable"
+  ],
+  "type_9aab211b": [
+   "v:volume_l",
+   "v:board_construction",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "p:model_year",
+   "v:inflatable"
+  ],
+  "type_bc7435bd": [
+   "v:adjustable",
+   "v:length_cm",
+   "v:carbon_percent",
+   "v:materials",
+   "p:model_year",
+   "v:adjustable_min_cm",
+   "v:adjustable_max_cm"
+  ],
+  "type_f2af1b7d": [
+   "v:length_cm",
+   "p:model_year",
+   "v:leash_style",
+   "v:leash_attachment"
+  ],
+  "type_12c8b7b6": [
+   "p:model_year",
+   "p:pump_operation",
+   "v:pump_max_psi",
+   "v:power_connection"
+  ],
+  "type_6f6f9cae": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year",
+   "p:bag_purpose",
+   "p:intended_sports"
+  ],
+  "type_a47b1496": [
+   "p:model_year"
+  ],
+  "type_6a630db0": [
+   "v:control_line_count",
+   "p:model_year",
+   "p:kite_construction",
+   "v:kite_size_m2"
+  ],
+  "type_439a6aca": [
+   "v:control_line_count",
+   "p:model_year",
+   "v:control_line_length_m"
+  ],
+  "type_1822e67f": [
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:harness_style",
+   "v:spreader_included",
+   "p:intended_sports",
+   "p:age_group",
+   "v:harness_hook_type"
+  ],
+  "type_8aa0e530": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year",
+   "p:bag_purpose",
+   "p:intended_sports"
+  ],
+  "type_7a3d25b0": [
+   "p:model_year"
+  ],
+  "type_45502f0f": [
+   "v:core_thickness_mm",
+   "p:sleeve_length",
+   "p:leg_length",
+   "p:hood_included",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group",
+   "v:limb_thickness_mm",
+   "p:entry_system"
+  ],
+  "type_f631b60b": [
+   "p:sleeve_length",
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_d289b0aa": [
+   "p:sleeve_length",
+   "p:leg_length",
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_dc3dac38": [
+   "v:core_thickness_mm",
+   "p:sleeve_length",
+   "p:hood_included",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_7e4df780": [
+   "v:core_thickness_mm",
+   "p:leg_length",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_97f9cb33": [
+   "v:core_thickness_mm",
+   "p:boot_height",
+   "v:boot_toe_design",
+   "v:materials",
+   "p:fit",
+   "p:model_year",
+   "p:age_group",
+   "v:footwear_size",
+   "p:footwear_size_system"
+  ],
+  "type_804fbe11": [
+   "v:core_thickness_mm",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_7a9dceba": [
+   "v:core_thickness_mm",
+   "v:glove_palm_design",
+   "v:glove_fingers",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_25ee71f1": [
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:intended_sports",
+   "p:age_group"
+  ],
+  "type_524eda43": [
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:intended_sports",
+   "p:age_group"
+  ],
+  "type_82e8c101": [
+   "v:buoyancy_n",
+   "v:rider_mass_max_kg",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:intended_sports",
+   "p:age_group"
+  ],
+  "type_cfff6be7": [
+   "v:buoyancy_n",
+   "v:rider_mass_max_kg",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:intended_sports",
+   "p:age_group"
+  ],
+  "type_a45cc827": [
+   "p:model_year",
+   "p:repair_application"
+  ],
+  "type_a067e056": [
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_08355fff": [
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_d54ed562": [
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_4d81f8c5": [
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_48ac2a13": [
+   "v:materials",
+   "p:fit",
+   "p:model_year",
+   "p:age_group",
+   "v:footwear_size",
+   "p:footwear_size_system"
+  ],
+  "type_297b3f9a": [
+   "v:materials",
+   "p:model_year",
+   "v:polarized_lenses",
+   "v:lens_category"
+  ],
+  "type_f7e2df2b": [
+   "v:volume_l",
+   "v:length_cm",
+   "v:width_cm",
+   "v:materials",
+   "p:model_year"
+  ],
+  "type_f45ed5c2": [
+   "p:spf",
+   "p:water_resistant"
+  ],
+  "type_4cc7e6c4": [
+   "v:length_cm",
+   "v:width_cm",
+   "v:materials",
+   "p:model_year"
+  ],
+  "type_067bb178": [
+   "v:length_cm",
+   "v:width_cm",
+   "v:materials",
+   "p:model_year"
+  ],
+  "type_4f1f7b6b": [
+   "v:length_cm",
+   "v:width_cm",
+   "v:materials",
+   "p:model_year"
+  ],
+  "type_8709aa89": [
+   "v:length_cm",
+   "v:width_cm",
+   "v:materials",
+   "p:model_year"
+  ],
+  "type_4ddf1254": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:languages",
+   "v:publication_format"
+  ],
+  "type_4d600970": [
+   "p:languages",
+   "v:publication_format"
+  ],
+  "type_fc6c1ba3": [
+   "v:length_cm",
+   "v:width_cm",
+   "v:materials",
+   "p:model_year",
+   "p:transport_purpose"
+  ],
+  "type_4f4905a2": [
+   "p:model_year"
+  ],
+  "type_d4edeeaa": [
+   "p:intended_sports",
+   "v:rental_duration_h",
+   "p:rental_location"
+  ],
+  "type_1e6ba575": [
+   "v:length_cm",
+   "v:carbon_percent",
+   "v:mast_bend_curve",
+   "p:model_year"
+  ],
+  "type_b3d1f7f7": [
+   "v:boom_range",
+   "p:model_year"
+  ],
+  "type_5a7a8aa0": [
+   "v:materials",
+   "v:extension_length_class",
+   "p:model_year"
+  ],
+  "type_8eb5cdae": [
+   "v:base_style",
+   "v:joint_type",
+   "p:model_year"
+  ],
+  "type_8618a583": [
+   "v:length_cm",
+   "v:materials",
+   "v:fin_box",
+   "p:model_year"
+  ],
+  "type_8532bb80": [
+   "p:model_year"
+  ],
+  "type_4f8a3d2d": [
+   "v:adjustable",
+   "v:harness_line_length",
+   "p:model_year"
+  ],
+  "type_11b3e722": [
+   "p:model_year"
+  ],
+  "type_ed4ad90f": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year"
+  ],
+  "type_3ad2a611": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_39112426": [
+   "v:volume_l",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "v:foil_approved",
+   "p:model_year"
+  ],
+  "type_c897472e": [
+   "v:volume_l",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "v:foil_approved",
+   "p:model_year"
+  ],
+  "type_880198ee": [
+   "v:volume_l",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "v:foil_approved",
+   "p:model_year"
+  ],
+  "type_4974845f": [
+   "v:volume_l",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "v:foil_approved",
+   "p:model_year"
+  ],
+  "type_1ae968bb": [
+   "v:volume_l",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "v:foil_approved",
+   "p:model_year"
+  ],
+  "type_bb59c35c": [
+   "v:volume_l",
+   "v:fin_box_types",
+   "v:length_cm",
+   "v:rider_mass_max_kg",
+   "v:width_cm",
+   "v:foil_approved",
+   "p:model_year"
+  ],
+  "type_d2044d0d": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_57fa7d8e": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_4d7ae9e3": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_4dae92ec": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_e9949b64": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_6a0f8f9a": [
+   "v:canopy_area",
+   "p:has_cambers",
+   "p:model_year"
+  ],
+  "type_49e16e95": [
+   "p:model_year"
+  ],
+  "type_7758a844": [
+   "p:model_year"
+  ],
+  "type_90a33335": [
+   "p:model_year"
+  ],
+  "type_5635b5a9": [
+   "p:model_year"
+  ],
+  "type_52f2b08a": [
+   "p:model_year"
+  ],
+  "type_2dfe0362": [
+   "v:materials",
+   "p:model_year",
+   "p:intended_sports",
+   "p:foil_system",
+   "v:wing_area_cm2",
+   "v:aspect_ratio"
+  ],
+  "type_d5920fe5": [
+   "v:materials",
+   "p:model_year",
+   "p:intended_sports",
+   "p:foil_system",
+   "v:wing_area_cm2",
+   "v:aspect_ratio"
+  ],
+  "type_d7ad44bd": [
+   "v:foil_mount",
+   "v:length_cm",
+   "v:materials",
+   "p:model_year",
+   "p:intended_sports",
+   "p:foil_system"
+  ],
+  "type_240658a2": [
+   "v:length_cm",
+   "v:materials",
+   "p:model_year",
+   "p:intended_sports",
+   "p:foil_system"
+  ],
+  "type_c7da3f63": [
+   "v:foil_mount",
+   "v:materials",
+   "p:model_year",
+   "p:intended_sports",
+   "p:foil_system"
+  ],
+  "type_e13a6967": [
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_095d2838": [
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_63dcfcaf": [
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_f6f7fa13": [
+   "v:garment_cut",
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_3e2e7567": [
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_9d167567": [
+   "v:materials",
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year",
+   "p:age_group"
+  ],
+  "type_cce1ef60": [
+   "v:materials",
+   "p:fit",
+   "p:model_year",
+   "p:age_group",
+   "v:footwear_size",
+   "p:footwear_size_system"
+  ],
+  "type_da15d10b": [
+   "v:control_line_count",
+   "v:strut_count",
+   "p:model_year",
+   "v:inflatable",
+   "p:kite_construction",
+   "v:kite_size_m2"
+  ],
+  "type_e2015365": [
+   "v:control_line_count",
+   "p:model_year",
+   "p:kite_construction",
+   "v:kite_size_m2"
+  ],
+  "type_8664b4bc": [
+   "v:length_cm",
+   "v:carbon_percent",
+   "v:mast_bend_curve",
+   "p:model_year"
+  ],
+  "type_50f4db37": [
+   "v:length_cm",
+   "v:carbon_percent",
+   "v:mast_bend_curve",
+   "p:model_year"
+  ],
+  "type_61683eb5": [
+   "v:boom_range",
+   "p:model_year"
+  ],
+  "type_1de51e00": [
+   "v:boom_range",
+   "p:model_year"
+  ],
+  "type_d55b79d6": [
+   "v:materials",
+   "v:extension_length_class",
+   "p:model_year"
+  ],
+  "type_b1de9a1a": [
+   "v:materials",
+   "v:extension_length_class",
+   "p:model_year"
+  ],
+  "type_fb4e36c1": [
+   "v:length_cm",
+   "v:materials",
+   "v:fin_box",
+   "p:model_year"
+  ],
+  "type_e61eedfb": [
+   "v:length_cm",
+   "v:materials",
+   "v:fin_box",
+   "p:model_year"
+  ],
+  "type_283d56e8": [
+   "v:length_cm",
+   "v:materials",
+   "v:fin_box",
+   "p:model_year"
+  ],
+  "type_edc7f6c3": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year"
+  ],
+  "type_57706ad8": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year"
+  ],
+  "type_7684685b": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year"
+  ],
+  "type_4570cade": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year"
+  ],
+  "type_c99a4cbf": [
+   "v:length_cm",
+   "v:width_cm",
+   "p:model_year"
+  ],
+  "type_0673fe87": [
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year"
+  ],
+  "type_96137708": [
+   "p:fit",
+   "v:apparel_size",
+   "p:model_year"
+  ],
+  "type_aac17698": [
+   "p:model_year"
+  ],
+  "type_b2f6b367": [
+   "p:model_year"
+  ]
+ }
+}

@@ -1,0 +1,63 @@
+{%- doc -%}
+  One product's filter values, read by assets/recharge-filters.js. Rendered inside the card's
+  grid item. Which fields are read comes from the product's type in the hub's plan
+  (recharge.product_type_path, last id) through the generated recharge-filter-keys snippet,
+  so a product only pays for its own few fields.
+
+  Values: a measurement (dimension, volume, weight) is [value, unit] and is converted in JS;
+  everything else is the metafield value as JSON. A variant field lists every variant's value.
+
+  @param {product} product - The product of the card
+  @example
+  {% render 'recharge-filter-item', product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign type_id = product.metafields.recharge.product_type_path.value | last
+  capture keys
+    render 'recharge-filter-keys', type_id: type_id
+  endcapture
+  assign keys = keys | strip | split: ','
+-%}
+<script type="application/json" class="rf-item">
+  {
+    "v": {{ product.vendor | json }},
+    "p": {{ product.price_min | json }},
+    "a": {{ product.available | json }},
+    "t": {{ product.title | json }},
+    "m": {
+    {%- for entry in keys -%}
+      {%- assign scope = entry | slice: 0 -%}
+      {%- assign key = entry | remove_first: 'p:' | remove_first: 'v:' -%}
+      {%- unless forloop.first %},{% endunless -%}
+      {{ key | json }}: [
+      {%- assign sep = '' -%}
+      {%- if scope == 'p' -%}
+        {%- assign mf = product.metafields.recharge[key] -%}
+        {%- unless mf == nil -%}
+          {%- case mf.type -%}
+            {%- when 'dimension', 'volume', 'weight' -%}
+              [{{ mf.value.value | json }}, {{ mf.value.unit | json }}]
+            {%- else -%}
+              {{ mf.value | json }}
+          {%- endcase -%}
+        {%- endunless -%}
+      {%- else -%}
+        {%- for variant in product.variants -%}
+          {%- assign mf = variant.metafields.recharge[key] -%}
+          {%- unless mf == nil -%}
+            {{- sep -}}
+            {%- case mf.type -%}
+              {%- when 'dimension', 'volume', 'weight' -%}
+                [{{ mf.value.value | json }}, {{ mf.value.unit | json }}]
+              {%- else -%}
+                {{ mf.value | json }}
+            {%- endcase -%}
+            {%- assign sep = ',' -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
+      ]
+    {%- endfor -%}
+    }
+  }
+</script>

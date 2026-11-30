@@ -1,0 +1,103 @@
+{%- doc -%}
+  The collection filter toolbar (assets/recharge-filters.js): one field per filter the
+  collection's products have values for, a sort field and the product count. Filters run in
+  the browser over every product on the page, so there is no limit on how many there are.
+  Rendered by main-collection-product-grid only when the collection fits on one page.
+
+  Plural strings are rendered for 1, 2, 3 and 5 (one, two, few, other in Slovenian); the script
+  picks the form with Intl.PluralRules and puts the real number in.
+
+  @param {string} grid_id - The id of the product grid the toolbar filters
+  @example
+  {% render 'recharge-filters', grid_id: 'product-grid' %}
+{%- enddoc -%}
+{%- capture strings -%}
+  {
+    "filters": {{ 'sections.recharge_filters.filters' | t | json }},
+    "clearAll": {{ 'sections.recharge_filters.clear_all' | t | json }},
+    "clear": {{ 'sections.recharge_filters.clear' | t | json }},
+    "close": {{ 'sections.recharge_filters.close' | t | json }},
+    "empty": {{ 'sections.recharge_filters.empty' | t | json }},
+    "yes": {{ 'sections.recharge_filters.yes' | t | json }},
+    "no": {{ 'sections.recharge_filters.no' | t | json }},
+    "vendor": {{ 'sections.recharge_filters.vendor' | t | json }},
+    "price": {{ 'sections.recharge_filters.price' | t | json }},
+    "availability": {{ 'sections.recharge_filters.availability' | t | json }},
+    "inStock": {{ 'sections.recharge_filters.in_stock' | t | json }},
+    "soldOut": {{ 'sections.recharge_filters.sold_out' | t | json }},
+    "min": {{ 'sections.recharge_filters.min' | t | json }},
+    "max": {{ 'sections.recharge_filters.max' | t | json }},
+    "showLess": {{ 'sections.recharge_filters.show_less' | t | json }},
+    "removeFilter": {{ 'sections.recharge_filters.remove_filter' | t: label: '__LABEL__' | json }},
+    "sortLabel": {{ 'sections.recharge_filters.sort_label' | t | json }},
+    "sort": {
+      "featured": {{ 'sections.recharge_filters.sort_featured' | t | json }},
+      "price-asc": {{ 'sections.recharge_filters.sort_price_asc' | t | json }},
+      "price-desc": {{ 'sections.recharge_filters.sort_price_desc' | t | json }},
+      "title-asc": {{ 'sections.recharge_filters.sort_title_asc' | t | json }},
+      "title-desc": {{ 'sections.recharge_filters.sort_title_desc' | t | json }}
+    },
+    "count": {
+      "1": {{ 'sections.recharge_filters.count' | t: count: 1 | json }},
+      "2": {{ 'sections.recharge_filters.count' | t: count: 2 | json }},
+      "3": {{ 'sections.recharge_filters.count' | t: count: 3 | json }},
+      "5": {{ 'sections.recharge_filters.count' | t: count: 5 | json }}
+    },
+    "showResults": {
+      "1": {{ 'sections.recharge_filters.show_results' | t: count: 1 | json }},
+      "2": {{ 'sections.recharge_filters.show_results' | t: count: 2 | json }},
+      "3": {{ 'sections.recharge_filters.show_results' | t: count: 3 | json }},
+      "5": {{ 'sections.recharge_filters.show_results' | t: count: 5 | json }}
+    },
+    "showAll": {
+      "1": {{ 'sections.recharge_filters.show_all' | t: count: 1 | json }},
+      "2": {{ 'sections.recharge_filters.show_all' | t: count: 2 | json }},
+      "3": {{ 'sections.recharge_filters.show_all' | t: count: 3 | json }},
+      "5": {{ 'sections.recharge_filters.show_all' | t: count: 5 | json }}
+    }
+  }
+{%- endcapture -%}
+{{ 'component-recharge-filters.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'recharge-filters.js' | asset_url }}" defer="defer"></script>
+<recharge-filters
+  class="rf page-width"
+  data-grid="{{ grid_id }}"
+  data-lang="{{ request.locale.iso_code }}"
+  data-currency="{{ cart.currency.iso_code }}"
+>
+  {%- render 'recharge-filter-defs' -%}
+  <script type="application/json" class="rf-strings">
+    {{ strings }}
+  </script>
+  <div class="rf__bar">
+    <button type="button" class="rf__mobile-open" aria-haspopup="dialog" hidden>
+      {{- 'icon-filter.svg' | inline_asset_content -}}
+      <span class="rf__mobile-open-label">{{ 'sections.recharge_filters.filters' | t }}</span>
+    </button>
+    <div class="rf__fields" role="group" aria-label="{{ 'sections.recharge_filters.filters' | t | escape }}"></div>
+    <p class="rf__count" role="status" aria-live="polite"></p>
+    <label class="rf__sort">
+      <span class="rf__sort-label">{{ 'sections.recharge_filters.sort_label' | t }}</span>
+      <select class="rf__sort-select"></select>
+      {{- 'icon-caret.svg' | inline_asset_content -}}
+    </label>
+  </div>
+  <div class="rf__active" hidden></div>
+  <dialog class="rf__sheet" aria-label="{{ 'sections.recharge_filters.filters' | t | escape }}">
+    <div class="rf__sheet-head">
+      <h2 class="rf__sheet-title">{{ 'sections.recharge_filters.filters' | t }}</h2>
+      <button type="button" class="rf__sheet-close" aria-label="{{ 'sections.recharge_filters.close' | t | escape }}">
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </button>
+    </div>
+    <div class="rf__sheet-body"></div>
+    <div class="rf__sheet-foot">
+      <button type="button" class="rf__sheet-clear">{{ 'sections.recharge_filters.clear_all' | t }}</button>
+      <button type="button" class="rf__sheet-apply"></button>
+    </div>
+  </dialog>
+  <p class="rf__empty" hidden>
+    <span>{{ 'sections.recharge_filters.empty' | t }}</span>
+    <button type="button" class="rf__empty-clear">{{ 'sections.recharge_filters.clear_all' | t }}</button>
+  </p>
+</recharge-filters>

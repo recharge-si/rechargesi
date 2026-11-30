@@ -1,0 +1,639 @@
+/* ==========================================================================
+   Collection filters that run in the browser (snippets/recharge-filters.liquid,
+   assets/recharge-filters.js). Same language as the Catalogue Toolbar at the end
+   of component-facets.css: small outlined sentence-case fields; an active field
+   turns ink and shows its count; an open one gets the red bottom edge its panel
+   hangs from; active filters are flat grey chips + "Clear all".
+   ========================================================================== */
+
+.rf-hidden,
+.rf__mobile-open[hidden] {
+  display: none !important;
+}
+
+.rf {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.rf:not(.rf--ready) .rf__bar {
+  min-height: 4rem;
+}
+
+.rf__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-5);
+}
+
+.rf__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rf__count {
+  margin: 0 0 0 auto;
+  font-size: 1.3rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* ── The field ── */
+.rf__field {
+  position: relative;
+}
+
+.rf__trigger,
+.rf__mobile-open,
+.rf__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 4rem;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--color-text);
+  background: rgb(var(--color-background));
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: box-shadow var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+
+.rf__trigger:hover,
+.rf__mobile-open:hover,
+.rf__sort:hover {
+  box-shadow: inset 0 0 0 1px rgb(var(--color-foreground));
+}
+
+.rf__trigger:focus-visible,
+.rf__mobile-open:focus-visible,
+.rf__sort:focus-within {
+  outline: 2px solid rgb(var(--color-foreground));
+  outline-offset: 2px;
+}
+
+.rf__field.is-open .rf__trigger {
+  box-shadow: inset 0 0 0 1px rgb(var(--color-foreground)),
+    inset 0 calc(var(--accent-rule-height) * -1) 0 var(--color-brand-primary);
+}
+
+.rf__trigger.is-active {
+  color: #fff;
+  background: rgb(var(--color-foreground));
+  box-shadow: none;
+}
+
+.rf__badge {
+  font-weight: 600;
+}
+
+.rf__badge::before {
+  content: '(';
+}
+
+.rf__badge::after {
+  content: ')';
+}
+
+/* Caret drawn with borders so it follows currentColor (ink field: white). */
+.rf__caret {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: -0.3rem 0 0 0.2rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--dur-base) var(--ease-standard);
+}
+
+.rf__field.is-open .rf__caret,
+.rf__group[open] .rf__caret {
+  margin-top: 0.3rem;
+  transform: rotate(-135deg);
+}
+
+/* ── Sort: a native select dressed as a field ── */
+.rf__sort {
+  position: relative;
+  padding-right: var(--space-3);
+}
+
+.rf__sort-label {
+  color: var(--color-text-muted);
+}
+
+.rf__sort-select {
+  appearance: none;
+  padding: 0 1.8rem 0 0;
+  font: inherit;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.rf__sort-select:focus {
+  outline: none;
+}
+
+.rf__sort .svg-wrapper,
+.rf__sort > svg {
+  position: absolute;
+  right: var(--space-3);
+  width: 1rem;
+  height: auto;
+  pointer-events: none;
+}
+
+.rf__sort svg {
+  width: 1rem;
+  height: auto;
+}
+
+/* ── Panels hang from the field ── */
+.rf__panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 4;
+  width: 30rem;
+  max-height: min(60vh, 48rem);
+  overflow: auto;
+  background: rgb(var(--color-background));
+  border: 1px solid var(--color-border-strong);
+  border-top: var(--accent-rule-height) solid var(--color-brand-primary);
+  box-shadow: 0 1.2rem 3.2rem rgba(var(--color-ink-rgb), 0.1);
+  animation: rfPanelIn var(--dur-base) var(--ease-out);
+}
+
+.rf__panel--right {
+  left: auto;
+  right: 0;
+}
+
+.rf__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-size: 1.3rem;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rf__group-body .rf__panel-head {
+  display: none;
+}
+
+.rf__clear,
+.rf__more,
+.rf__clear-all,
+.rf__empty-clear,
+.rf__sheet-clear {
+  padding: 0;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  cursor: pointer;
+}
+
+.rf__clear:hover,
+.rf__more:hover,
+.rf__clear-all:hover,
+.rf__empty-clear:hover,
+.rf__sheet-clear:hover {
+  color: var(--color-brand-primary);
+}
+
+/* Options */
+.rf__options {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  list-style: none;
+}
+
+.rf__option--more {
+  display: none;
+}
+
+.rf__options.is-expanded .rf__option--more {
+  display: block;
+}
+
+.rf__option label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.7rem 0;
+  font-size: var(--type-small);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.rf__option input {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  accent-color: rgb(var(--color-foreground));
+}
+
+.rf__option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rf__option-count {
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+}
+
+.rf__option.is-empty label {
+  color: var(--color-text-muted);
+}
+
+.rf__more {
+  margin: 0 var(--space-4) var(--space-3);
+}
+
+/* Range: two-handle slider over a track, the values as typed boxes. */
+.rf__range {
+  padding: var(--space-4) var(--space-4) var(--space-4);
+}
+
+.rf__track {
+  --rf-lo: 0%;
+  --rf-hi: 100%;
+  position: relative;
+  height: 2.4rem;
+}
+
+.rf__track::before,
+.rf__track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.rf__track::before {
+  left: 0;
+  right: 0;
+  background: var(--color-border-strong);
+}
+
+.rf__track::after {
+  left: var(--rf-lo);
+  right: calc(100% - var(--rf-hi));
+  background: var(--color-brand-primary);
+}
+
+.rf__track input[type='range'] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.rf__track input[type='range']::-webkit-slider-thumb {
+  width: 1.8rem;
+  height: 1.8rem;
+  background: rgb(var(--color-background));
+  border: 2px solid rgb(var(--color-foreground));
+  border-radius: 50%;
+  appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rf__track input[type='range']::-moz-range-thumb {
+  width: 1.4rem;
+  height: 1.4rem;
+  background: rgb(var(--color-background));
+  border: 2px solid rgb(var(--color-foreground));
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rf__track input[type='range']::-webkit-slider-runnable-track {
+  background: none;
+}
+
+.rf__track input[type='range']::-moz-range-track {
+  background: none;
+}
+
+.rf__track input[type='range']:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.rf__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+  font-size: 1.2rem;
+  color: var(--color-text-muted);
+}
+
+.rf__range-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.rf__num {
+  position: relative;
+  display: block;
+  font-size: 1.2rem;
+  color: var(--color-text-muted);
+}
+
+.rf__num > span:first-child {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+/* The unit sits inside the box, at its right edge. */
+.rf__num-unit {
+  position: absolute;
+  right: var(--space-2);
+  bottom: 0;
+  line-height: 3.6rem;
+  pointer-events: none;
+}
+
+.rf__num input {
+  width: 100%;
+  height: 3.6rem;
+  padding: 0 3.2rem 0 var(--space-2);
+  font: inherit;
+  font-size: 1.4rem;
+  color: var(--color-text);
+  background: rgb(var(--color-background));
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+.rf__num input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgb(var(--color-foreground)),
+    inset 0 calc(var(--accent-rule-height) * -1) 0 var(--color-brand-primary);
+}
+
+/* ── Active filters, under the fields ── */
+.rf__active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+}
+
+.rf__active[hidden] {
+  display: none;
+}
+
+.rf__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 3.2rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: 1.3rem;
+  color: var(--color-text);
+  background: var(--color-surface-strong);
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.rf__chip:hover {
+  color: #fff;
+  background: rgb(var(--color-foreground));
+}
+
+.rf__chip-x {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.rf__clear-all {
+  margin-left: var(--space-2);
+}
+
+/* ── No match ── */
+.rf__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  font-size: var(--type-small);
+  color: var(--color-text);
+}
+
+.rf__empty[hidden] {
+  display: none;
+}
+
+/* ── Phones: one Filters button and a sheet ── */
+.rf__mobile-open .svg-wrapper,
+.rf__mobile-open svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.rf__sheet {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text);
+  background: rgb(var(--color-background));
+  border: 0;
+}
+
+.rf__sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.rf__sheet::backdrop {
+  background: rgba(var(--color-ink-rgb), 0.4);
+}
+
+.rf__sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--accent-rule-height) solid var(--color-brand-primary);
+}
+
+.rf__sheet-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.rf__sheet-close {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.rf__sheet-close svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.rf__sheet-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0 var(--space-4);
+}
+
+.rf__group {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rf__group-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 5.2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.rf__group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.rf__group-summary .rf__caret {
+  margin-left: auto;
+}
+
+.rf__group-summary.is-active {
+  color: var(--color-text);
+}
+
+.rf__group-body .rf__options,
+.rf__group-body .rf__range {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.rf__group-body .rf__more {
+  margin-left: 0;
+}
+
+.rf__sheet-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+}
+
+.rf__sheet-apply {
+  flex: 1 1 auto;
+  min-height: 4.8rem;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--color-brand-primary);
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.rf__sheet-apply:hover {
+  background: var(--color-brand-primary-dark);
+}
+
+@media screen and (max-width: 749px) {
+  .rf__fields {
+    display: none;
+  }
+
+  .rf__count {
+    order: 3;
+    flex-basis: 100%;
+    margin: var(--space-2) 0 0;
+  }
+
+  .rf__sort {
+    margin-left: auto;
+  }
+
+  .rf__sort-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .rf__mobile-open,
+  .rf__sheet {
+    display: none !important;
+  }
+}
+
+@keyframes rfPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

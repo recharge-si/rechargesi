@@ -317,6 +317,42 @@
     }
   },
   "sections": {
+    "recharge_filters": {
+      "filters": "Filters",
+      "clear_all": "Clear all",
+      "clear": "Clear",
+      "close": "Close",
+      "empty": "No products match these filters.",
+      "yes": "Yes",
+      "no": "No",
+      "vendor": "Brand",
+      "price": "Price",
+      "availability": "Availability",
+      "in_stock": "In stock",
+      "sold_out": "Sold out",
+      "min": "From",
+      "max": "To",
+      "show_less": "Show less",
+      "remove_filter": "Remove filter {{ label }}",
+      "sort_label": "Sort:",
+      "sort_featured": "Featured",
+      "sort_price_asc": "Price, low to high",
+      "sort_price_desc": "Price, high to low",
+      "sort_title_asc": "Name, A–Z",
+      "sort_title_desc": "Name, Z–A",
+      "count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      },
+      "show_results": {
+        "one": "Show {{ count }} product",
+        "other": "Show {{ count }} products"
+      },
+      "show_all": {
+        "one": "Show all ({{ count }})",
+        "other": "Show all ({{ count }})"
+      }
+    },
     "announcements": {
       "previous_announcement": "Previous announcement",
       "next_announcement": "Next announcement",
