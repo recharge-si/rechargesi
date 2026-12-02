@@ -73,23 +73,17 @@
 }
 
 @media screen and (min-width: 990px) {
+  /* Sticky with no scroll of its own (a second scrollbar, cut off at the window's edge and
+     stealing the wheel, was the complaint). A sidebar taller than the window moves with the
+     page: scrolling down it follows until its end is in view, scrolling up until its top is,
+     below the header when the header is in. stickSide() in recharge-filters.js sets `top`;
+     this value is the no-JS fallback. */
   .rf__side {
     display: block;
     grid-area: side;
     position: sticky;
     top: var(--space-5);
-    max-height: calc(100vh - var(--space-5) * 2);
-    overflow: hidden auto;
-    overscroll-behavior: contain;
     padding: var(--space-4) var(--space-2) var(--space-6) 0;
-    scrollbar-width: thin;
-    transition: top var(--dur-fast) var(--ease-standard);
-  }
-
-  /* The header slides in on scroll up: drop the sidebar below it (same as the cart panel). */
-  body:has(.shopify-section-header-sticky:not(.shopify-section-header-hidden)) .rf__side {
-    top: calc(var(--header-height, 14rem) + var(--space-4));
-    max-height: calc(100vh - var(--header-height, 14rem) - var(--space-4) * 2);
   }
 
   .rf:not(.rf--ready) .rf__side {

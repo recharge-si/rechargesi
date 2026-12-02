@@ -190,6 +190,29 @@ try {
     check('english count', /product/.test(await page.textContent('.rf__count')));
   }
 
+  /* ------------------------------------------------------ sidebar scrolling */
+  await open(page, TYPES.boards);
+  const sideBox = () => page.$eval('.rf__side', (s) => {
+    const r = s.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, own: s.scrollHeight - s.clientHeight, vh: window.innerHeight };
+  });
+  const before = await sideBox();
+  check('side: no scroll of its own', before.own <= 1, `${before.own}px`);
+  for (let i = 0; i < 25; i++) {
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(200);
+  const down = await sideBox();
+  check('side: scrolling down, its end comes into view and stays', down.bottom <= down.vh + 1 && down.bottom > down.vh - 80, `${Math.round(down.top)}..${Math.round(down.bottom)} of ${down.vh}`);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.wheel(0, -200);
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(200);
+  const up = await sideBox();
+  check('side: scrolling up, its top comes back into view', up.top >= 0 && up.top <= 40, `${Math.round(up.top)}`);
+
   /* ------------------------------------------------ mixed (a sport's root) */
   await open(page, 'all');
   const shownGroups = () => page.$$eval('.rf__side .rf__group:not([hidden]) .rf__group-name', (s) => s.map((x) => x.textContent));

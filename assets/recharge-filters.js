@@ -975,6 +975,45 @@
       this.querySelector('.rf__empty-clear').addEventListener('click', () => this.clearAll());
       this.querySelector('.rf__side-clear').addEventListener('click', () => this.clearAll());
       DESKTOP.addEventListener?.('change', () => this.placeGroups());
+      this.stickSide();
+    }
+
+    /* The sidebar's sticky `top`, moved with the scroll: it can sit anywhere between "its top
+       under the header" and "its bottom at the window's bottom", and every scroll moves it by
+       the scroll's distance within that range. A short sidebar simply stays under the header. */
+    stickSide() {
+      const side = this.querySelector('.rf__side');
+      const header = document.querySelector('.section-header');
+      const GAP = 16;
+      let offset = null;
+      let lastY = window.scrollY;
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        if (!DESKTOP.matches || side.hidden) {
+          side.style.top = '';
+          return;
+        }
+        const shown =
+          header &&
+          header.classList.contains('shopify-section-header-sticky') &&
+          !header.classList.contains('shopify-section-header-hidden');
+        const below = (shown ? Math.max(0, header.getBoundingClientRect().bottom) : 0) + GAP;
+        const lowest = Math.min(below, window.innerHeight - side.offsetHeight - GAP);
+        const y = window.scrollY;
+        offset = offset === null ? below : offset - (y - lastY);
+        lastY = y;
+        offset = Math.max(lowest, Math.min(below, offset));
+        side.style.top = `${Math.round(offset)}px`;
+      };
+      const queue = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      // Groups opening and closing change the sidebar's height.
+      if ('ResizeObserver' in window) new ResizeObserver(queue).observe(side);
+      update();
     }
   }
 
