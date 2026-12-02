@@ -353,6 +353,14 @@
       "min": "From",
       "max": "To",
       "search": "Search",
+      "loading": "Loading every product…",
+      "load_error": "Some products could not be loaded.",
+      "retry": "Try again",
+      "showing": "Showing {{ shown }} of {{ total }}",
+      "show_more": {
+        "one": "Show {{ count }} more",
+        "other": "Show {{ count }} more"
+      },
       "show_less": "Show less",
       "remove_filter": "Remove filter {{ label }}",
       "sort_label": "Sort:",

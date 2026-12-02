@@ -8,6 +8,7 @@
   everything else is the metafield value as JSON. A variant field lists every variant's value.
 
   @param {product} product - The product of the card
+  @param {number} index - The product's place in the collection, 0-based (the "featured" order)
   @example
   {% render 'recharge-filter-item', product: product %}
 {%- enddoc -%}
@@ -20,6 +21,9 @@
 -%}
 <script type="application/json" class="rf-item">
   {
+    "id": {{ product.id | json }},
+    "i": {{ index | default: 0 | json }},
+    "u": {{ product.url | json }},
     "v": {{ product.vendor | json }},
     "p": {{ product.price_min | json }},
     "a": {{ product.available | json }},

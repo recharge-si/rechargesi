@@ -653,6 +653,83 @@
   display: none;
 }
 
+/* ── Under the grid: "Showing 60 of 312", progress, "Show 60 more" ── */
+.rf-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-6) auto 0;
+  max-width: 32rem;
+  text-align: center;
+}
+
+.rf-more[hidden],
+.rf-pages[hidden],
+.rf-more__button[hidden] {
+  display: none;
+}
+
+.rf-more__status {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-more__bar {
+  width: 100%;
+  height: 2px;
+  background: var(--color-border);
+}
+
+.rf-more__bar > span {
+  display: block;
+  height: 100%;
+  background: rgb(var(--color-foreground));
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.rf-more__button {
+  min-width: 24rem;
+  min-height: 4.8rem;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-5);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  background: rgb(var(--color-background));
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgb(var(--color-foreground));
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.rf-more__button:hover:not(:disabled) {
+  color: #fff;
+  background: var(--color-brand-primary);
+  box-shadow: none;
+}
+
+.rf-more__button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* While the other pages' values are still coming, counts and bars are provisional. */
+.rf--loading .rf__option-count,
+.rf--loading .rf__hist {
+  opacity: 0.35;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.rf--loading .rf__count {
+  color: var(--color-text-muted);
+}
+
 /* ── Groups (sidebar and drawer) ── */
 .rf__group {
   border-top: 1px solid var(--color-border);

@@ -10,8 +10,11 @@
   picks the form with Intl.PluralRules and puts the real number in.
 
   @param {string} grid_id - The id of the product grid the toolbar filters
+  @param {string} section_id - The grid section's id, to fetch other pages' cards
+  @param {object} paginate - The grid's paginate object (pages, page size, current page)
+  @param {number} total - How many products the collection has
   @example
-  {% render 'recharge-filters', grid_id: 'product-grid' %}
+  {% render 'recharge-filters', grid_id: 'product-grid', section_id: section.id, paginate: paginate, total: collection.products_count %}
 {%- enddoc -%}
 {%- capture strings -%}
   {
@@ -30,6 +33,9 @@
     "min": {{ 'sections.recharge_filters.min' | t | json }},
     "max": {{ 'sections.recharge_filters.max' | t | json }},
     "showLess": {{ 'sections.recharge_filters.show_less' | t | json }},
+    "loading": {{ 'sections.recharge_filters.loading' | t | json }},
+    "loadError": {{ 'sections.recharge_filters.load_error' | t | json }},
+    "retry": {{ 'sections.recharge_filters.retry' | t | json }},
     "search": {{ 'sections.recharge_filters.search' | t | json }},
     "removeFilter": {{ 'sections.recharge_filters.remove_filter' | t: label: '__LABEL__' | json }},
     "sortLabel": {{ 'sections.recharge_filters.sort_label' | t | json }},
@@ -52,6 +58,13 @@
       "3": {{ 'sections.recharge_filters.show_results' | t: count: 3 | json }},
       "5": {{ 'sections.recharge_filters.show_results' | t: count: 5 | json }}
     },
+    "showMore": {
+      "1": {{ 'sections.recharge_filters.show_more' | t: count: 1 | json }},
+      "2": {{ 'sections.recharge_filters.show_more' | t: count: 2 | json }},
+      "3": {{ 'sections.recharge_filters.show_more' | t: count: 3 | json }},
+      "5": {{ 'sections.recharge_filters.show_more' | t: count: 5 | json }}
+    },
+    "showing": {{ 'sections.recharge_filters.showing' | t: shown: '__SHOWN__', total: '__TOTAL__' | json }},
     "showAll": {
       "1": {{ 'sections.recharge_filters.show_all' | t: count: 1 | json }},
       "2": {{ 'sections.recharge_filters.show_all' | t: count: 2 | json }},
@@ -67,6 +80,10 @@
   data-grid="{{ grid_id }}"
   data-lang="{{ request.locale.iso_code }}"
   data-currency="{{ cart.currency.iso_code }}"
+  data-section="{{ section_id }}"
+  data-page="{{ paginate.current_page }}"
+  data-pages="{{ paginate.pages }}"
+  data-total="{{ total }}"
 >
   {%- render 'recharge-filter-defs' -%}
   <script type="application/json" class="rf-strings">

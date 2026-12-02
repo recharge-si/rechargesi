@@ -5,13 +5,14 @@
 //   RF_PLAYWRIGHT=/path/to/node_modules/playwright \
 //   RF_CHROMIUM=/path/to/chrome-headless-shell \
 //   RF_SHOTS=/dir/for/screenshots \
+//   RF_PAGE_SIZE=40 \            (optional: smaller pages so the catalogue spans several)
 //   nice -n 19 node scripts/recharge-filters/check.mjs
 //
 // Exit code 1 when a check fails.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createHarness } from './harness.mjs';
+import { createHarness, itemJson } from './harness.mjs';
 
 const { RF_CATALOG, RF_PLAYWRIGHT, RF_CHROMIUM } = process.env;
 const SHOTS = process.env.RF_SHOTS || path.join(process.cwd(), 'rf-shots');
@@ -36,9 +37,15 @@ const errors = [];
 // Type ids to open, from the live plan: {"boards":..., "sails":..., "masts":..., "kite":...}.
 const TYPES = JSON.parse(process.env.RF_TYPES || '{}');
 
+// Ready means every page's values are in and no cards are on their way.
+const settled = (page) =>
+  page.waitForSelector('recharge-filters.rf--ready:not(.rf--loading)', { timeout: 15000 }).then(() =>
+    page.waitForFunction(() => !document.querySelector('.rf-more.is-loading'), null, { timeout: 15000 }),
+  );
+
 async function open(page, typeId, query = '') {
   await page.goto(`${base}/collection/${typeId}${query}`);
-  await page.waitForSelector('recharge-filters.rf--ready', { timeout: 10000 });
+  await settled(page);
 }
 
 // Opens a filter group unless it already is.
@@ -47,12 +54,15 @@ async function openGroup(group) {
 }
 
 // What the page shows, read back from the items' own data.
-const visible = (page) =>
-  page.$$eval('#product-grid > li', (lis) =>
+const visible = async (page) => {
+  await settled(page);
+  return page.$$eval('#product-grid > li', (lis) =>
     lis
       .filter((li) => getComputedStyle(li).display !== 'none')
       .map((li) => JSON.parse(li.querySelector('script.rf-item').textContent)),
   );
+};
+const WINDOW = 60; // PAGE_WINDOW in recharge-filters.js
 
 try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
@@ -61,8 +71,31 @@ try {
 
   /* ---------------------------------------------------------------- boards */
   await open(page, TYPES.boards);
+  const boards = harness.products.filter((p) => p.path.includes(TYPES.boards));
+  const pages = Math.ceil(boards.length / harness.pageSize);
   const all = await visible(page);
-  check('boards: every product shown at first', all.length === harness.products.filter((p) => p.path.includes(TYPES.boards)).length, `${all.length}`);
+  check('boards: first window of cards shown', all.length === Math.min(WINDOW, boards.length), `${all.length} of ${boards.length}`);
+  check('boards: count is the whole collection', (await page.textContent('.rf__count')).includes(String(boards.length)));
+  if (pages > 1) {
+    const asked = harness.requests.filter((r) => r.includes('section_id=recharge-filter-data')).length;
+    check('boards: every other page\'s values fetched once', asked === pages - 1, `${asked} for ${pages} pages`);
+    await page.locator('.rf-more').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(SHOTS, 'boards-more.png') });
+    // Show more until everything is on the page: every board exactly once, in collection order.
+    while (await page.isVisible('.rf-more__button')) {
+      await page.click('.rf-more__button');
+      await settled(page);
+    }
+    const every = await visible(page);
+    check('boards: show more reaches every product, once, in order', every.length === boards.length && every.every((d, i) => d.i === i), `${every.length}`);
+    // Cheapest first must look across all pages, not only the first.
+    await page.selectOption('.rf__sort-select', 'price-asc');
+    const first = (await visible(page))[0];
+    const cheapest = Math.min(...boards.map((p, i) => itemJson(p, i).p));
+    check('boards: price sort spans every page', first && first.p === cheapest, `${first?.p} vs ${cheapest}`);
+    await page.selectOption('.rf__sort-select', 'featured');
+  }
   const labels = await page.$$eval('.rf__side .rf__group-name', (s) => s.map((x) => x.textContent));
   check('boards: sheet filters present (sl)', ['Dolžina', 'Fin box', 'Proizvajalec', 'Cena'].every((l) => labels.includes(l)), labels.join(', '));
   check('boards: no filter for a field no board has', !labels.includes('Velikost jadra'));
@@ -81,7 +114,7 @@ try {
     const expected = Number((await field.locator('.rf__option-count').first().textContent()).replace(/\D/g, ''));
     await firstOption.check();
     const shown = await visible(page);
-    check('fin box: count beside the option matches the result', shown.length === expected, `${shown.length} vs ${expected}`);
+    check('fin box: count beside the option matches the result', shown.length === Math.min(expected, WINDOW), `${shown.length} vs ${expected}`);
     check('fin box: every shown board has that fin box', shown.every((d) => (d.m.fin_box_types || []).flat().includes(code)), code);
     check('fin box: address carries the filter', page.url().includes(`rf.fin_box_types=${code}`), page.url());
     check('fin box: group turns active', await field.locator('.rf__group-summary.is-active').count() === 1);
@@ -120,6 +153,7 @@ try {
     await page.reload();
     await page.waitForSelector('recharge-filters.rf--ready');
     check('reload restores the filter from the address', (await visible(page)).length === shown.length);
+    check('reload: the range survives until every page is in', /rf\.length_cm=300~/.test(decodeURIComponent(page.url())), page.url());
 
     // Sort by price, then clear.
     await page.selectOption('.rf__sort-select', 'price-asc');

@@ -1,11 +1,16 @@
 /*
  * Collection filters that run in the browser (snippets/recharge-filters.liquid).
  *
- * Every product of the collection is on the page (the grid paginates by 250 when this is on),
- * each grid item carrying its own values in a <script class="rf-item">. The filters shown are
- * the ones the collection's products actually have values for, so there is no store-wide cap
- * like Search & Discovery's 25. Within one filter the choices are OR, across filters AND; a
- * variant field matches when any variant matches.
+ * Every grid item carries its own values in a <script class="rf-item">. The page renders up to
+ * 250 products (Liquid's maximum per page); for a larger collection the other pages' values come
+ * from sections/recharge-filter-data.liquid through the Section Rendering API, so the filters
+ * and counts cover the whole collection. The grid shows the first PAGE_WINDOW matches with a
+ * "Show more" button; cards of products from other pages are fetched (one request per page of
+ * 250, cached) only when they are about to be shown.
+ *
+ * The filters shown are the ones the collection's products actually have values for, so there
+ * is no store-wide cap like Search & Discovery's 25. Within one filter the choices are OR, across
+ * filters AND; a variant field matches when any variant matches.
  *
  * Desktop (990px+) shows the filters as a sticky sidebar of collapsible groups next to the grid;
  * below that the same groups move into a drawer opened from a Filters button. A range filter
@@ -13,7 +18,7 @@
  * searched.
  *
  * State lives in the address (rf.<key>=a|b, rf.<key>=lo~hi, rf.sort=...) so a filtered page can
- * be shared and survives a reload. Without JavaScript every product is simply shown.
+ * be shared and survives a reload. Without JavaScript the page shows its 250 with page links.
  */
 (() => {
   if (customElements.get('recharge-filters')) return;
@@ -23,6 +28,8 @@
   const SEARCH_FROM = 10; // a list this long gets a search box
   const OPEN_GROUPS = 5; // groups open on first load (plus any that are active)
   const BINS = 24; // bars in a range's histogram
+  const PAGE_WINDOW = 60; // cards shown at first and added by "Show more"
+  const DATA_SECTION = 'recharge-filter-data';
 
   // Units to a common base per dimension: length cm, volume l, weight kg.
   const UNITS = {
@@ -84,16 +91,15 @@
         this.money = this.number;
       }
 
-      this.items = [...this.grid.children].flatMap((el, index) => {
-        const raw = el.querySelector('script.rf-item');
-        if (!raw) return [];
-        try {
-          return [{ el, index, ...this.normalize(JSON.parse(raw.textContent)) }];
-        } catch {
-          return [];
-        }
-      });
+      this.page = Number(this.dataset.page) || 1;
+      this.pages = Number(this.dataset.pages) || 1;
+      this.total = Number(this.dataset.total) || 0;
+      this.byId = new Map();
+      this.cardPages = new Map(); // page -> promise of its cards
+      this.items = this.parseItems(this.grid.children, this.page, (node) => node.closest('li'));
       if (this.items.length === 0) return;
+      this.loaded = this.pages <= 1;
+      this.limit = PAGE_WINDOW;
 
       this.filters = this.buildFilters();
       this.state = new Map();
@@ -108,8 +114,104 @@
       this.renderSort();
       this.bindGlobal();
       this.placeGroups();
+      this.renderMore();
+      for (const nav of document.querySelectorAll('.rf-pages')) nav.hidden = true;
       this.classList.add('rf--ready');
       this.apply({ write: false });
+      if (!this.loaded) this.loadAll();
+    }
+
+    /* Items from rf-item scripts under `root`; `elOf` finds a script's grid item (null: no card
+       yet). An item already known (same product id) is not added twice. */
+    parseItems(root, page, elOf) {
+      const scripts = root instanceof Element || root instanceof Document
+        ? root.querySelectorAll('script.rf-item')
+        : [...root].flatMap((el) => [...el.querySelectorAll('script.rf-item')]);
+      const items = [];
+      for (const raw of scripts) {
+        let data;
+        try {
+          data = JSON.parse(raw.textContent);
+        } catch {
+          continue;
+        }
+        const id = String(data.id ?? `${page}:${items.length}`);
+        if (this.byId.has(id)) continue;
+        const item = { id, page, el: elOf(raw), ...this.normalize(data) };
+        if (!Number.isFinite(item.index)) item.index = (page - 1) * 250 + items.length;
+        this.byId.set(id, item);
+        items.push(item);
+      }
+      return items;
+    }
+
+    sectionUrl(sectionId, page) {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.searchParams.set('page', page);
+      url.searchParams.set('section_id', sectionId);
+      return url;
+    }
+
+    async fetchDoc(url) {
+      const response = await fetch(url, { credentials: 'same-origin' });
+      if (!response.ok) throw new Error(`${response.status} ${url}`);
+      return new DOMParser().parseFromString(await response.text(), 'text/html');
+    }
+
+    /* The other pages' filter values, three requests at a time. Then the filters are rebuilt
+       over the whole collection, keeping what the visitor already picked. */
+    async loadAll() {
+      this.classList.add('rf--loading');
+      this.failed = false;
+      const todo = [];
+      for (let p = 1; p <= this.pages; p++) if (p !== this.page && !this.loadedPages?.has(p)) todo.push(p);
+      this.loadedPages ||= new Set([this.page]);
+      const worker = async () => {
+        while (todo.length) {
+          const p = todo.shift();
+          try {
+            const doc = await this.fetchDoc(this.sectionUrl(DATA_SECTION, p));
+            this.items.push(...this.parseItems(doc, p, () => null));
+            this.loadedPages.add(p);
+          } catch {
+            this.failed = true;
+          }
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      this.items.sort((a, b) => a.index - b.index);
+      this.loaded = true;
+      this.classList.remove('rf--loading');
+
+      const open = new Set(
+        [...this.querySelectorAll('.rf__group')].filter((d) => d.open).map((d) => d.dataset.filter),
+      );
+      this.filters = this.buildFilters();
+      this.inputs = new Map();
+      this.readUrl({ merge: true });
+      this.querySelector('.rf__mobile-open').hidden = this.filters.length === 0;
+      this.querySelector('.rf__side').hidden = this.filters.length === 0;
+      this.renderGroups(open);
+      this.apply({ keepLimit: true, write: false });
+    }
+
+    /* Cards of one page of the grid section, matched to items by product id. */
+    loadCards(page) {
+      if (!this.cardPages.has(page)) {
+        const promise = this.fetchDoc(this.sectionUrl(this.dataset.section, page)).then((doc) => {
+          for (const raw of doc.querySelectorAll('#product-grid > li script.rf-item')) {
+            try {
+              const item = this.byId.get(String(JSON.parse(raw.textContent).id));
+              if (item && !item.el) item.el = raw.closest('li');
+            } catch {
+              /* a broken item stays without a card */
+            }
+          }
+        });
+        promise.catch(() => this.cardPages.delete(page));
+        this.cardPages.set(page, promise);
+      }
+      return this.cardPages.get(page);
     }
 
     readJson(selector) {
@@ -153,7 +255,12 @@
       values.__vendor = new Set(data.v ? [String(data.v)] : []);
       values.__price = Number.isFinite(data.p) ? [data.p] : [];
       values.__availability = new Set([data.a ? 'in' : 'out']);
-      return { title: String(data.t || ''), price: Number(data.p) || 0, values };
+      return {
+        title: String(data.t || ''),
+        price: Number(data.p) || 0,
+        index: Number.isFinite(data.i) ? data.i : NaN,
+        values,
+      };
     }
 
     buildFilters() {
@@ -258,18 +365,18 @@
 
     /* ----------------------------------------------------------------- state */
 
-    readUrl() {
+    /* With `merge`, only filters the visitor has not touched yet are taken from the address (the
+       first read happened before every page's values were in). Ranges are not clamped to the
+       first page's bounds, which may be narrower than the collection's. */
+    readUrl({ merge = false } = {}) {
       const params = new URLSearchParams(window.location.search);
       for (const filter of this.filters) {
         const raw = params.get(`rf.${filter.id}`);
-        if (!raw) continue;
+        if (!raw || (merge && this.state.has(filter.id))) continue;
         if (filter.kind === 'range') {
           const [lo, hi] = raw.split('~').map(Number);
           if (Number.isFinite(lo) && Number.isFinite(hi)) {
-            this.state.set(filter.id, {
-              lo: Math.max(filter.min, Math.min(lo, hi)),
-              hi: Math.min(filter.max, Math.max(lo, hi)),
-            });
+            this.state.set(filter.id, { lo: Math.min(lo, hi), hi: Math.max(lo, hi) });
           }
         } else {
           const codes = new Set(filter.options.map((o) => o.code));
@@ -278,12 +385,16 @@
         }
       }
       const sort = params.get('rf.sort');
-      if (sort && this.t.sort?.[sort]) this.sort = sort;
+      if (!merge && sort && this.t.sort?.[sort]) this.sort = sort;
     }
 
     writeUrl() {
       const url = new URL(window.location.href);
-      for (const key of [...url.searchParams.keys()]) if (key.startsWith('rf.')) url.searchParams.delete(key);
+      const known = new Set(this.filters.map((f) => `rf.${f.id}`));
+      for (const key of [...url.searchParams.keys()]) {
+        // Until every page is in, a filter only later pages have is kept as the address has it.
+        if (key.startsWith('rf.') && (this.loaded || known.has(key) || key === 'rf.sort')) url.searchParams.delete(key);
+      }
       for (const filter of this.filters) {
         if (!this.active(filter)) continue;
         const s = this.state.get(filter.id);
@@ -324,37 +435,8 @@
 
     /* ----------------------------------------------------------------- apply */
 
-    apply({ write = true } = {}) {
-      let shown = 0;
-      for (const item of this.items) {
-        const ok = this.matches(item);
-        item.el.classList.toggle('rf-hidden', !ok);
-        if (ok) shown++;
-      }
-      this.shown = shown;
-      this.reorder();
-      this.sync();
-      this.renderActive();
-
-      this.querySelector('.rf__count').textContent = this.plural_('count', shown);
-      this.querySelector('.rf__sheet-apply').textContent = this.plural_('showResults', shown);
-      const empty = this.querySelector('.rf__empty');
-      empty.hidden = shown > 0;
-      const activeCount = this.filters.filter((f) => this.active(f)).length;
-      const openLabel = this.querySelector('.rf__mobile-open-label');
-      openLabel.textContent = activeCount ? `${this.t.filters} (${activeCount})` : this.t.filters;
-      this.querySelector('.rf__side-clear').hidden = activeCount === 0;
-      if (write) this.writeUrl();
-    }
-
-    plural_(key, n) {
-      const forms = this.t[key] || {};
-      const sample = { one: '1', two: '2', few: '3', other: '5' }[this.plural.select(n)] || '5';
-      const text = forms[sample] || forms['5'] || String(n);
-      return text.replace(sample, this.number.format(n));
-    }
-
-    reorder() {
+    apply({ write = true, keepLimit = false } = {}) {
+      if (!keepLimit) this.limit = PAGE_WINDOW;
       const by = {
         featured: (a, b) => a.index - b.index,
         'price-asc': (a, b) => a.price - b.price || a.index - b.index,
@@ -362,12 +444,110 @@
         'title-asc': (a, b) => a.title.localeCompare(b.title, this.locale) || a.index - b.index,
         'title-desc': (a, b) => b.title.localeCompare(a.title, this.locale) || a.index - b.index,
       }[this.sort];
-      const sorted = [...this.items].sort(by);
-      const current = [...this.grid.children].filter((el) => this.items.some((i) => i.el === el));
-      if (sorted.every((item, i) => current[i] === item.el)) return;
-      const frag = document.createDocumentFragment();
-      for (const item of sorted) frag.appendChild(item.el);
-      this.grid.appendChild(frag);
+      this.matched = this.items.filter((item) => this.matches(item)).sort(by);
+      const activeCount = this.filters.filter((f) => this.active(f)).length;
+      // Before every page is in, an unfiltered count is the collection's own total.
+      this.shown = !this.loaded && activeCount === 0 ? Math.max(this.total, this.matched.length) : this.matched.length;
+      this.renderGrid();
+      this.sync();
+      this.renderActive();
+
+      const counting = !this.loaded && activeCount > 0;
+      this.querySelector('.rf__count').textContent = counting ? this.t.loading : this.plural_('count', this.shown);
+      this.querySelector('.rf__sheet-apply').textContent = counting ? this.t.loading : this.plural_('showResults', this.shown);
+      this.querySelector('.rf__empty').hidden = this.shown > 0 || !this.loaded;
+      const openLabel = this.querySelector('.rf__mobile-open-label');
+      openLabel.textContent = activeCount ? `${this.t.filters} (${activeCount})` : this.t.filters;
+      this.querySelector('.rf__side-clear').hidden = activeCount === 0;
+      if (write) this.writeUrl();
+    }
+
+    /* The grid holds the first `limit` matches, in order. Matches from other pages get their
+       cards fetched first; the grid fills in when they arrive. */
+    renderGrid() {
+      const want = this.matched.slice(0, this.limit);
+      const missing = [...new Set(want.filter((item) => !item.el).map((item) => item.page))];
+      const token = (this.renderToken = (this.renderToken || 0) + 1);
+      if (missing.length) {
+        this.cardsLoading = true;
+        Promise.allSettled(missing.map((p) => this.loadCards(p))).then((results) => {
+          this.cardsFailed = results.some((r) => r.status === 'rejected');
+          this.cardsLoading = false;
+          if (token === this.renderToken) this.renderGrid();
+        });
+      } else {
+        this.cardsLoading = false;
+      }
+      const els = want.filter((item) => item.el).map((item) => item.el);
+      const current = [...this.grid.children];
+      if (els.length !== current.length || els.some((el, i) => current[i] !== el)) {
+        const frag = document.createDocumentFragment();
+        for (const el of els) {
+          el.classList.remove('rf-hidden');
+          frag.appendChild(el);
+        }
+        this.grid.replaceChildren(frag);
+      }
+      this.updateMore(els.length);
+    }
+
+    /* "Showing 60 of 312", a progress line and "Show 60 more" under the grid. */
+    renderMore() {
+      const more = document.createElement('div');
+      more.className = 'rf-more';
+      more.hidden = true;
+      const status = document.createElement('p');
+      status.className = 'rf-more__status';
+      status.setAttribute('aria-live', 'polite');
+      const bar = document.createElement('div');
+      bar.className = 'rf-more__bar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.appendChild(document.createElement('span'));
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'rf-more__button';
+      button.addEventListener('click', () => {
+        if (this.failed || this.cardsFailed) {
+          this.cardsFailed = false;
+          if (this.failed) this.loadAll();
+          else this.renderGrid();
+          return;
+        }
+        this.limit += PAGE_WINDOW;
+        this.renderGrid();
+      });
+      more.append(status, bar, button);
+      const host = this.grid.closest('.collection') || this.grid;
+      host.after(more);
+      this.more = { more, status, bar: bar.firstChild, button };
+    }
+
+    updateMore(onPage) {
+      if (!this.more) return;
+      const { more, status, bar, button } = this.more;
+      const total = this.shown;
+      const left = total - onPage;
+      const broken = this.failed || this.cardsFailed;
+      more.hidden = total <= onPage && !this.cardsLoading && !broken;
+      more.classList.toggle('is-loading', !!this.cardsLoading);
+      status.textContent = broken
+        ? this.t.loadError
+        : (this.t.showing || '').replace('__SHOWN__', this.number.format(onPage)).replace('__TOTAL__', this.number.format(total));
+      bar.style.width = `${total ? Math.min(100, (onPage / total) * 100) : 0}%`;
+      button.disabled = !!this.cardsLoading;
+      button.hidden = !broken && left <= 0 && !this.cardsLoading;
+      button.textContent = broken
+        ? this.t.retry
+        : this.cardsLoading
+          ? this.t.loading
+          : this.plural_('showMore', Math.min(PAGE_WINDOW, Math.max(left, 0)));
+    }
+
+    plural_(key, n) {
+      const forms = this.t[key] || {};
+      const sample = { one: '1', two: '2', few: '3', other: '5' }[this.plural.select(n)] || '5';
+      const text = forms[sample] || forms['5'] || String(n);
+      return text.replace(sample, this.number.format(n));
     }
 
     /* Keeps every control (desktop field, mobile sheet) in step with the state and counts. */
@@ -464,13 +644,14 @@
 
     /* One collapsible group per filter. The same groups sit in the sidebar on desktop and move
        into the drawer below 990px (placeGroups), so there is one set of controls to keep in step. */
-    renderGroups() {
+    renderGroups(open = null) {
       const host = this.querySelector('.rf__groups');
       host.replaceChildren();
       this.filters.forEach((filter, i) => {
         const details = document.createElement('details');
         details.className = 'rf__group';
-        details.open = i < OPEN_GROUPS || this.active(filter);
+        details.dataset.filter = filter.id;
+        details.open = (open ? open.has(filter.id) : i < OPEN_GROUPS) || this.active(filter);
         const summary = document.createElement('summary');
         summary.className = 'rf__group-summary';
         const name = document.createElement('span');

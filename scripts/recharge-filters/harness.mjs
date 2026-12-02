@@ -8,6 +8,11 @@
 //   RF_CATALOG=/path/catalog.jsonl node scripts/recharge-filters/harness.mjs
 //   http://127.0.0.1:4848/collection/<type id>?lang=sl
 //
+// Paging is emulated like the theme does it, with a smaller page so a test catalogue spans
+// several pages (RF_PAGE_SIZE, default 250): `?page=N` renders page N, and the Section Rendering
+// API is answered for `section_id=recharge-filter-data` (values only) and `section_id=main`
+// (the grid's cards).
+//
 // The catalogue export is JSON lines from the hub's catalog_product / catalog_variant tables:
 //   { t, v, img, path, pm: { "recharge.key": {type, value} }, variants: [{ price, a, mf: {...} }] }
 // Metafield values are stored as Shopify returns them (value as a string), which is what the
@@ -99,7 +104,7 @@ function liquidValue(mf) {
   return value;
 }
 
-export function itemJson(product) {
+export function itemJson(product, index = 0) {
   const typeId = product.path[product.path.length - 1];
   const keys = filters.keysByType[typeId] || [];
   const variants = product.variants || [];
@@ -117,6 +122,9 @@ export function itemJson(product) {
   }
   const prices = variants.map((v) => Number(v.price)).filter(Number.isFinite);
   return {
+    id: product.id ?? index + 1,
+    i: index,
+    u: `/products/${index + 1}`,
     v: product.v,
     p: prices.length ? Math.min(...prices) : 0,
     a: variants.some((v) => v.a),
@@ -127,19 +135,48 @@ export function itemJson(product) {
 
 /* ----------------------------------------------------------------------- page */
 
-export function page({ products, lang, title }) {
-  const ctx = { lang, grid_id: 'product-grid', request: { locale: { iso_code: lang } }, cart: { currency: { iso_code: 'EUR' } } };
-  const toolbar = renderLiquid(read('snippets/recharge-filters.liquid'), ctx);
-  const items = products
-    .map((p) => {
-      const data = itemJson(p);
-      const price = (data.p / 100).toLocaleString(lang === 'sl' ? 'sl-SI' : 'en', { style: 'currency', currency: 'EUR' });
-      return `<li class="hgrid__item"><div class="hcard">${
-        p.img ? `<img src="${escapeHtml(p.img)}&width=300" alt="" loading="lazy" width="300" height="300">` : '<div class="hcard__ph"></div>'
-      }<p class="hcard__title">${escapeHtml(p.t)}</p><p class="hcard__price">${price}${data.a ? '' : ' · sold out'}</p></div>
+function cardItem(p, index, lang) {
+  const data = itemJson(p, index);
+  const price = (data.p / 100).toLocaleString(lang === 'sl' ? 'sl-SI' : 'en', { style: 'currency', currency: 'EUR' });
+  return `<li class="hgrid__item"><div class="hcard">${
+    p.img ? `<img src="${escapeHtml(p.img)}&width=300" alt="" loading="lazy" width="300" height="300">` : '<div class="hcard__ph"></div>'
+  }<p class="hcard__title">${escapeHtml(p.t)}</p><p class="hcard__price">${price}${data.a ? '' : ' · sold out'}</p></div>
 <script type="application/json" class="rf-item">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></li>`;
-    })
-    .join('\n');
+}
+
+/* One page of a collection: [first index, its products]. */
+function pageOf(products, n, size) {
+  const from = (n - 1) * size;
+  return [from, products.slice(from, from + size)];
+}
+
+/* What the Section Rendering API would answer for this page. */
+export function sectionHtml({ products, lang, sectionId, n, size }) {
+  const [from, slice] = pageOf(products, n, size);
+  if (sectionId === 'recharge-filter-data') {
+    return `<div id="shopify-section-recharge-filter-data"><div class="rf-data" data-page="${n}">${slice
+      .map((p, i) => `<script type="application/json" class="rf-item">${JSON.stringify(itemJson(p, from + i)).replace(/</g, '\\u003c')}</script>`)
+      .join('')}</div></div>`;
+  }
+  return `<div id="shopify-section-${sectionId}"><div class="collection page-width"><ul id="product-grid" class="hgrid">${slice
+    .map((p, i) => cardItem(p, from + i, lang))
+    .join('\n')}</ul></div></div>`;
+}
+
+export function page({ products, lang, title, n = 1, size = 250 }) {
+  const pages = Math.max(1, Math.ceil(products.length / size));
+  const ctx = {
+    lang,
+    grid_id: 'product-grid',
+    section_id: 'main',
+    total: products.length,
+    paginate: { current_page: n, pages },
+    request: { locale: { iso_code: lang } },
+    cart: { currency: { iso_code: 'EUR' } },
+  };
+  const toolbar = renderLiquid(read('snippets/recharge-filters.liquid'), ctx);
+  const [from, slice] = pageOf(products, n, size);
+  const items = slice.map((p, i) => cardItem(p, from + i, lang)).join('\n');
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>:root{--page-width:120rem;--color-foreground:18,18,18;--color-background:255,255,255;--font-body-family:Assistant,sans-serif}
@@ -158,8 +195,9 @@ ${items}
 </ul></div></div></div></main></body></html>`;
 }
 
-export function createHarness({ catalog, port = 4848 }) {
+export function createHarness({ catalog, port = 4848, pageSize = Number(process.env.RF_PAGE_SIZE) || 250 }) {
   const products = loadCatalog(catalog);
+  const requests = [];
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
     try {
@@ -178,7 +216,13 @@ export function createHarness({ catalog, port = 4848 }) {
         const typeId = m[1];
         const inType = products.filter((p) => p.path.includes(typeId));
         const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'sl';
-        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page({ products: inType, lang, title: `${typeId} (${inType.length})` }));
+        const n = Math.max(1, Number(url.searchParams.get('page')) || 1);
+        const sectionId = url.searchParams.get('section_id');
+        const html = sectionId
+          ? sectionHtml({ products: inType, lang, sectionId, n, size: pageSize })
+          : page({ products: inType, lang, title: `${typeId} (${inType.length})`, n, size: pageSize });
+        requests.push(url.pathname + url.search);
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(html);
         return;
       }
       res.writeHead(404).end('not found');
@@ -188,6 +232,8 @@ export function createHarness({ catalog, port = 4848 }) {
   });
   return {
     products,
+    pageSize,
+    requests,
     start: () => new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(`http://127.0.0.1:${port}`))),
     stop: () => new Promise((resolve) => server.close(resolve)),
   };

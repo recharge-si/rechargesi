@@ -377,6 +377,16 @@
       "min": "Od",
       "max": "Do",
       "search": "Išči",
+      "loading": "Nalagam vse izdelke …",
+      "load_error": "Nekaterih izdelkov ni bilo mogoče naložiti.",
+      "retry": "Poskusi znova",
+      "showing": "Prikazanih {{ shown }} od {{ total }}",
+      "show_more": {
+        "one": "Pokaži še {{ count }}",
+        "two": "Pokaži še {{ count }}",
+        "few": "Pokaži še {{ count }}",
+        "other": "Pokaži še {{ count }}"
+      },
       "show_less": "Pokaži manj",
       "remove_filter": "Odstrani filter {{ label }}",
       "sort_label": "Razvrsti:",

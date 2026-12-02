@@ -39,10 +39,11 @@
 {%- endstyle -%}
 
 {%- liquid
-  # Browser filters (snippets/recharge-filters.liquid): every product on one page, so only for
-  # collections that fit in Shopify's 250-per-page maximum. Larger ones keep Search & Discovery.
+  # Browser filters (snippets/recharge-filters.liquid). The page renders up to 250 products
+  # (Liquid's maximum per page); for a larger collection the script fetches every other page's
+  # filter values from sections/recharge-filter-data.liquid and the cards it shows on demand.
   assign rf_on = false
-  if section.settings.recharge_filters and collection.products_count > 1 and collection.products_count <= 250
+  if section.settings.recharge_filters and collection.products_count > 1
     assign rf_on = true
   endif
   assign page_size = section.settings.products_per_page
@@ -94,7 +95,12 @@
       {{ 'component-facets.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
       {%- if rf_on -%}
-        {% render 'recharge-filters', grid_id: 'product-grid' %}
+        {% render 'recharge-filters',
+          grid_id: 'product-grid',
+          section_id: section.id,
+          paginate: paginate,
+          total: collection.products_count
+        %}
       {%- elsif section.settings.enable_filtering or section.settings.enable_sorting -%}
         <aside
           aria-labelledby="verticalTitle"
@@ -150,6 +156,7 @@
               {% assign skip_card_product_styles = false %}
               {%- for product in collection.products -%}
                 {% assign lazy_load = false %}
+                {%- assign rf_index = paginate.current_offset | plus: forloop.index0 -%}
                 {%- if forloop.index > 2 -%}
                   {%- assign lazy_load = true -%}
                 {%- endif -%}
@@ -173,14 +180,17 @@
                     section_id: section.id
                   %}
                   {%- if rf_on -%}
-                    {% render 'recharge-filter-item', product: product %}
+                    {% render 'recharge-filter-item', product: product, index: rf_index %}
                   {%- endif -%}
                 </li>
                 {%- assign skip_card_product_styles = true -%}
               {%- endfor -%}
             </ul>
 
-            {%- if paginate.pages > 1 -%}
+            {%- if rf_on and paginate.pages > 1 -%}
+              {%- comment -%} Without JavaScript: plain page links. The filter script hides them. {%- endcomment -%}
+              <div class="rf-pages">{% render 'pagination', paginate: paginate %}</div>
+            {%- elsif paginate.pages > 1 -%}
               <div
                 id="InfiniteScrollSentinel"
                 data-next-url="{% if paginate.next %}{{ paginate.next.url }}{% endif %}"
@@ -404,7 +414,7 @@
       "id": "recharge_filters",
       "default": true,
       "label": "Recharge filters",
-      "info": "Filters from the product setup, run in the browser, with no limit on how many. Used on collections of up to 250 products; larger ones use the filters above."
+      "info": "Filters from the product setup in a sidebar, run in the browser over the whole collection, with no limit on how many filters. Off: the Search & Discovery filters above."
     },
     {
       "type": "header",

@@ -1,0 +1,21 @@
+{%- comment -%}
+  Filter values only, for assets/recharge-filters.js. Never placed in a template: the script
+  asks for it through the Section Rendering API (/collections/<handle>?page=N&section_id=
+  recharge-filter-data) to learn the products of the collection's other pages, 250 at a time,
+  without their cards. Must paginate by the same 250 as main-collection-product-grid.
+{%- endcomment -%}
+{%- paginate collection.products by 250 -%}
+  <div class="rf-data" data-page="{{ paginate.current_page }}" data-pages="{{ paginate.pages }}">
+    {%- for product in collection.products -%}
+      {%- assign rf_index = paginate.current_offset | plus: forloop.index0 -%}
+      {% render 'recharge-filter-item', product: product, index: rf_index %}
+    {%- endfor -%}
+  </div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Recharge filter data",
+  "class": "rf-data-section"
+}
+{% endschema %}
