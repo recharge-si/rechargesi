@@ -190,6 +190,25 @@ try {
     check('english count', /product/.test(await page.textContent('.rf__count')));
   }
 
+  /* ------------------------------------------------ mixed (a sport's root) */
+  await open(page, 'all');
+  const shownGroups = () => page.$$eval('.rf__side .rf__group:not([hidden]) .rf__group-name', (s) => s.map((x) => x.textContent));
+  const mixed = await shownGroups();
+  check('mixed: Category comes first', mixed[0] === 'Kategorija', mixed.join(', '));
+  check('mixed: no board-only filter before a category is picked', !mixed.includes('Volumen') && !mixed.includes('Velikost jadra'), mixed.join(', '));
+  check('mixed: the note says more filters come with a category', await page.isVisible('.rf__more-filters'));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(SHOTS, 'mixed-desktop.png') });
+  const category = page.locator('.rf__side .rf__group').first();
+  await openGroup(category);
+  await category.locator('.rf__option', { hasText: 'Boards' }).locator('input').check();
+  const boardsOnly = await shownGroups();
+  check('mixed: Boards brings the board filters', ['Volumen', 'Fin box', 'Dolžina'].every((l) => boardsOnly.includes(l)) && !boardsOnly.includes('Velikost jadra'), boardsOnly.join(', '));
+  check('mixed: every shown product is a board', (await visible(page)).every((d) => d.c.includes('/ Boards')));
+  check('mixed: note gone once the filters fit', await page.isHidden('.rf__more-filters'));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(SHOTS, 'mixed-boards.png') });
+
   /* --------------------------------------------------------------- mobile */
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   phone.on('pageerror', (e) => errors.push(String(e)));

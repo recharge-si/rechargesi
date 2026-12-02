@@ -125,6 +125,7 @@ export function itemJson(product, index = 0) {
     id: product.id ?? index + 1,
     i: index,
     u: `/products/${index + 1}`,
+    c: product.c || '',
     v: product.v,
     p: prices.length ? Math.min(...prices) : 0,
     a: variants.some((v) => v.a),
@@ -214,7 +215,8 @@ export function createHarness({ catalog, port = 4848, pageSize = Number(process.
       const m = /^\/collection\/([\w]+)$/.exec(url.pathname);
       if (m) {
         const typeId = m[1];
-        const inType = products.filter((p) => p.path.includes(typeId));
+        // `all`: every product, a mixed collection like a sport's root.
+        const inType = typeId === 'all' ? products : products.filter((p) => p.path.includes(typeId));
         const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'sl';
         const n = Math.max(1, Number(url.searchParams.get('page')) || 1);
         const sectionId = url.searchParams.get('section_id');

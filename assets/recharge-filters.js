@@ -9,7 +9,9 @@
  * 250, cached) only when they are about to be shown.
  *
  * The filters shown are the ones the collection's products actually have values for, so there
- * is no store-wide cap like Search & Discovery's 25. Within one filter the choices are OR, across
+ * is no store-wide cap like Search & Discovery's 25. On a mixed collection a Category filter
+ * (the next level of the catalogue path below what every product shares) comes first, and a
+ * field filter appears only once most of the remaining products have that field (RELEVANT). Within one filter the choices are OR, across
  * filters AND; a variant field matches when any variant matches.
  *
  * Desktop (990px+) shows the filters as a sticky sidebar of collapsible groups next to the grid;
@@ -29,6 +31,13 @@
   const OPEN_GROUPS = 5; // groups open on first load (plus any that are active)
   const BINS = 24; // bars in a range's histogram
   const PAGE_WINDOW = 60; // cards shown at first and added by "Show more"
+  // A product-field filter shows only when at least this share of the products the other
+  // filters leave are of a type that has the field (filled in or not): on a mixed collection
+  // (Windsurf: boards, sails, masts) Volume waits until Category = Boards, instead of offering
+  // a board field for a sail. Applicability, not filled values, so a field whose data is still
+  // being filled in does not vanish.
+  const RELEVANT = 0.9;
+  const GENERAL = new Set(['__category', '__vendor', '__price', '__availability']);
   const DATA_SECTION = 'recharge-filter-data';
 
   // Units to a common base per dimension: length cm, volume l, weight kg.
@@ -255,10 +264,14 @@
       values.__vendor = new Set(data.v ? [String(data.v)] : []);
       values.__price = Number.isFinite(data.p) ? [data.p] : [];
       values.__availability = new Set([data.a ? 'in' : 'out']);
+      const path = String(data.c || '').split(' / ').map((s) => s.trim()).filter(Boolean);
+      const fields = new Set(Object.keys(data.m || {})); // what the product's type has
       return {
         title: String(data.t || ''),
         price: Number(data.p) || 0,
         index: Number.isFinite(data.i) ? data.i : NaN,
+        path,
+        fields,
         values,
       };
     }
@@ -312,6 +325,20 @@
         filters.push({ id, kind: 'range', label, unit, money, min: this.round(min, step), max: this.round(max, step), step });
       };
 
+      // Category: the first path level where the products differ ("Windsurf / Boards" and
+      // "Windsurf / Sails" -> Boards, Sails). A product without a path tag has none.
+      const withPath = this.items.filter((item) => item.path.length);
+      let depth = 0;
+      if (withPath.length) {
+        const first = withPath[0].path;
+        while (depth < first.length && withPath.every((item) => item.path[depth] === first[depth])) depth++;
+      }
+      for (const item of this.items) {
+        const level = item.path[depth];
+        item.values.__category = new Set(level ? [level] : []);
+      }
+      listFilter('__category', this.t.category || 'Category');
+
       for (const [key, def] of Object.entries(this.defs)) {
         const label = def.label?.[lang] || def.label?.en || humanize(key);
         if (def.kind === 'range') rangeFilter(key, label, def.unit);
@@ -355,7 +382,8 @@
       return false;
     }
 
-    matches(item, exceptId) {
+    /* Not `matches`: that would shadow Element.prototype.matches on this element. */
+    fits(item, exceptId) {
       for (const filter of this.filters) {
         if (filter.id === exceptId || !this.active(filter)) continue;
         if (!this.passes(filter, item)) return false;
@@ -444,7 +472,7 @@
         'title-asc': (a, b) => a.title.localeCompare(b.title, this.locale) || a.index - b.index,
         'title-desc': (a, b) => b.title.localeCompare(a.title, this.locale) || a.index - b.index,
       }[this.sort];
-      this.matched = this.items.filter((item) => this.matches(item)).sort(by);
+      this.matched = this.items.filter((item) => this.fits(item)).sort(by);
       const activeCount = this.filters.filter((f) => this.active(f)).length;
       // Before every page is in, an unfiltered count is the collection's own total.
       this.shown = !this.loaded && activeCount === 0 ? Math.max(this.total, this.matched.length) : this.matched.length;
@@ -552,19 +580,33 @@
 
     /* Keeps every control (desktop field, mobile sheet) in step with the state and counts. */
     sync() {
+      let hiddenFields = 0;
       for (const filter of this.filters) {
         const active = this.active(filter);
         const s = this.state.get(filter.id);
+        let relevant = true;
+        if (!GENERAL.has(filter.id) && !active) {
+          let pool = 0;
+          let carry = 0;
+          for (const item of this.items) {
+            if (!this.fits(item, filter.id)) continue;
+            pool++;
+            if (item.fields.has(filter.id)) carry++;
+          }
+          relevant = pool > 0 && carry / pool >= RELEVANT;
+          if (!relevant) hiddenFields++;
+        }
         // How many products each choice would leave, given every other filter.
         const counts = new Map();
         if (filter.kind !== 'range') {
           for (const item of this.items) {
             const v = item.values[filter.id];
-            if (!v || !this.matches(item, filter.id)) continue;
+            if (!v || !this.fits(item, filter.id)) continue;
             for (const code of v) counts.set(code, (counts.get(code) || 0) + 1);
           }
         }
         for (const ref of this.inputs.get(filter.id) || []) {
+          if (ref.group) ref.group.hidden = !relevant;
           if (ref.trigger) {
             ref.trigger.classList.toggle('is-active', active);
             // A list says how many are ticked, a range says the range itself.
@@ -597,6 +639,10 @@
           }
         }
       }
+      const note = this.querySelector('.rf__more-filters');
+      // Only while no category is picked: after that, what stays hidden belongs to other categories.
+      const category = this.filters.find((f) => f.id === '__category');
+      if (note) note.hidden = hiddenFields === 0 || !category || this.active(category);
     }
 
     toInput(filter, n) {
@@ -626,7 +672,7 @@
       const span = filter.max - filter.min;
       for (const item of this.items) {
         const v = item.values[filter.id];
-        if (!v || !v.length || !this.matches(item, filter.id)) continue;
+        if (!v || !v.length || !this.fits(item, filter.id)) continue;
         const hit = new Set();
         for (const n of v) hit.add(Math.min(BINS - 1, Math.max(0, Math.floor(((n - filter.min) / span) * BINS))));
         for (const b of hit) bins[b]++;
@@ -651,7 +697,9 @@
         const details = document.createElement('details');
         details.className = 'rf__group';
         details.dataset.filter = filter.id;
-        details.open = (open ? open.has(filter.id) : i < OPEN_GROUPS) || this.active(filter);
+        // Brand and price are useful before anything else is picked, so they start open too.
+        const startOpen = i < OPEN_GROUPS || filter.id === '__vendor' || filter.id === '__price';
+        details.open = (open ? open.has(filter.id) : startOpen) || this.active(filter);
         const summary = document.createElement('summary');
         summary.className = 'rf__group-summary';
         const name = document.createElement('span');
@@ -666,8 +714,16 @@
         const ref = this.panelContent(filter, panel, `g${i}`);
         ref.trigger = summary;
         ref.badge = badge;
+        ref.group = details;
         details.append(summary, panel);
         host.appendChild(details);
+        if (filter.id === '__category') {
+          const note = document.createElement('p');
+          note.className = 'rf__more-filters';
+          note.textContent = this.t.moreFilters || '';
+          note.hidden = true;
+          host.appendChild(note);
+        }
       });
     }
 

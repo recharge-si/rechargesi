@@ -361,6 +361,8 @@
         "one": "Show {{ count }} more",
         "other": "Show {{ count }} more"
       },
+      "category": "Category",
+      "more_filters": "Pick a category to see its own filters.",
       "show_less": "Show less",
       "remove_filter": "Remove filter {{ label }}",
       "sort_label": "Sort:",

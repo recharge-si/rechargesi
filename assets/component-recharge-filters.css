@@ -776,6 +776,23 @@
   animation: rfGroupIn var(--dur-base) var(--ease-out);
 }
 
+.rf__group[hidden] {
+  display: none;
+}
+
+/* Under Category on a mixed collection: more filters come with a category. */
+.rf__more-filters {
+  margin: 0;
+  padding: var(--space-3) 0 var(--space-4);
+  font-size: 1.3rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+}
+
+.rf__more-filters[hidden] {
+  display: none;
+}
+
 /* ── Drawer: below 990px ── */
 .rf__mobile-open .svg-wrapper,
 .rf__mobile-open svg {

@@ -18,12 +18,27 @@
     render 'recharge-filter-keys', type_id: type_id
   endcapture
   assign keys = keys | strip | split: ','
+
+  # The deepest catalogue path tag ("Windsurf / Boards / Freestyle/wave"), as the card's chip
+  # reads it; the script turns it into the Category filter.
+  assign path_tag = ''
+  assign path_size = 0
+  for tag in product.tags
+    if tag contains ' / '
+      assign tag_parts = tag | split: ' / '
+      if tag_parts.size > path_size
+        assign path_size = tag_parts.size
+        assign path_tag = tag
+      endif
+    endif
+  endfor
 -%}
 <script type="application/json" class="rf-item">
   {
     "id": {{ product.id | json }},
     "i": {{ index | default: 0 | json }},
     "u": {{ product.url | json }},
+    "c": {{ path_tag | json }},
     "v": {{ product.vendor | json }},
     "p": {{ product.price_min | json }},
     "a": {{ product.available | json }},
