@@ -7,14 +7,22 @@
  * like Search & Discovery's 25. Within one filter the choices are OR, across filters AND; a
  * variant field matches when any variant matches.
  *
+ * Desktop (990px+) shows the filters as a sticky sidebar of collapsible groups next to the grid;
+ * below that the same groups move into a drawer opened from a Filters button. A range filter
+ * draws how the products spread over it (what the other filters leave), a long list can be
+ * searched.
+ *
  * State lives in the address (rf.<key>=a|b, rf.<key>=lo~hi, rf.sort=...) so a filtered page can
  * be shared and survives a reload. Without JavaScript every product is simply shown.
  */
 (() => {
   if (customElements.get('recharge-filters')) return;
 
-  const MOBILE = window.matchMedia('(max-width: 749px)');
-  const VISIBLE_OPTIONS = 8;
+  const DESKTOP = window.matchMedia('(min-width: 990px)');
+  const VISIBLE_OPTIONS = 8; // a longer list shows "Show all"
+  const SEARCH_FROM = 10; // a list this long gets a search box
+  const OPEN_GROUPS = 5; // groups open on first load (plus any that are active)
+  const BINS = 24; // bars in a range's histogram
 
   // Units to a common base per dimension: length cm, volume l, weight kg.
   const UNITS = {
@@ -94,10 +102,12 @@
       this.readUrl();
 
       this.querySelector('.rf__mobile-open').hidden = this.filters.length === 0;
-      this.renderFields();
-      this.renderSheet();
+      this.querySelector('.rf__side').hidden = this.filters.length === 0;
+      this.renderGroups();
+      this.bindSheet();
       this.renderSort();
       this.bindGlobal();
+      this.placeGroups();
       this.classList.add('rf--ready');
       this.apply({ write: false });
     }
@@ -333,6 +343,7 @@
       const activeCount = this.filters.filter((f) => this.active(f)).length;
       const openLabel = this.querySelector('.rf__mobile-open-label');
       openLabel.textContent = activeCount ? `${this.t.filters} (${activeCount})` : this.t.filters;
+      this.querySelector('.rf__side-clear').hidden = activeCount === 0;
       if (write) this.writeUrl();
     }
 
@@ -376,8 +387,11 @@
         for (const ref of this.inputs.get(filter.id) || []) {
           if (ref.trigger) {
             ref.trigger.classList.toggle('is-active', active);
-            // A range has no count to show; the ink field alone says it is on.
-            ref.badge.textContent = active && filter.kind !== 'range' ? String(s.set.size) : '';
+            // A list says how many are ticked, a range says the range itself.
+            if (!active) ref.badge.textContent = '';
+            else if (filter.kind === 'range') ref.badge.textContent = this.rangeText(filter, s.lo, s.hi);
+            else ref.badge.textContent = String(s.set.size);
+            ref.badge.classList.toggle('rf__badge--value', filter.kind === 'range');
             ref.badge.hidden = !ref.badge.textContent;
           }
           if (ref.clear) ref.clear.hidden = !active;
@@ -390,6 +404,7 @@
             ref.sliderHi.value = hi;
             ref.track.style.setProperty('--rf-lo', `${((lo - filter.min) / (filter.max - filter.min)) * 100}%`);
             ref.track.style.setProperty('--rf-hi', `${((hi - filter.min) / (filter.max - filter.min)) * 100}%`);
+            this.drawHistogram(filter, ref, lo, hi);
           } else {
             for (const box of ref.boxes) {
               const code = box.value;
@@ -419,51 +434,47 @@
       return `${this.number.format(n)}${filter.unit ? ` ${filter.unit}` : ''}`;
     }
 
-    /* ---------------------------------------------------------------- render */
+    rangeText(filter, lo, hi) {
+      if (filter.money) return `${this.money.format(lo / 100)} – ${this.money.format(hi / 100)}`;
+      return `${this.number.format(lo)} – ${this.formatValue(filter, hi)}`;
+    }
 
-    renderFields() {
-      const host = this.querySelector('.rf__fields');
-      host.replaceChildren();
-      this.filters.forEach((filter, i) => {
-        const field = document.createElement('div');
-        field.className = 'rf__field';
-        const panelId = `${this.dataset.grid}-rf-${i}`;
-        const trigger = document.createElement('button');
-        trigger.type = 'button';
-        trigger.className = 'rf__trigger';
-        trigger.setAttribute('aria-expanded', 'false');
-        trigger.setAttribute('aria-controls', panelId);
-        const name = document.createElement('span');
-        name.textContent = filter.label;
-        const badge = document.createElement('span');
-        badge.className = 'rf__badge';
-        badge.hidden = true;
-        trigger.append(name, badge, this.caret());
-        const panel = document.createElement('div');
-        panel.className = 'rf__panel';
-        panel.id = panelId;
-        panel.hidden = true;
-        panel.setAttribute('role', 'group');
-        panel.setAttribute('aria-label', filter.label);
-        const ref = this.panelContent(filter, panel, `d${i}`);
-        ref.trigger = trigger;
-        ref.badge = badge;
-        trigger.addEventListener('click', () => this.openPanel(field, trigger.getAttribute('aria-expanded') !== 'true'));
-        field.append(trigger, panel);
-        host.appendChild(field);
+    /* How the products the other filters leave spread over the range; a product with several
+       sizes counts once in every bar one of its sizes falls in. */
+    drawHistogram(filter, ref, lo, hi) {
+      const bins = new Array(BINS).fill(0);
+      const span = filter.max - filter.min;
+      for (const item of this.items) {
+        const v = item.values[filter.id];
+        if (!v || !v.length || !this.matches(item, filter.id)) continue;
+        const hit = new Set();
+        for (const n of v) hit.add(Math.min(BINS - 1, Math.max(0, Math.floor(((n - filter.min) / span) * BINS))));
+        for (const b of hit) bins[b]++;
+      }
+      const top = Math.max(1, ...bins);
+      ref.bars.forEach((bar, i) => {
+        const from = filter.min + (span * i) / BINS;
+        const to = filter.min + (span * (i + 1)) / BINS;
+        bar.style.height = bins[i] ? `${Math.max(8, (bins[i] / top) * 100)}%` : '0';
+        bar.classList.toggle('is-in', to > lo && from < hi);
       });
     }
 
-    renderSheet() {
-      const body = this.querySelector('.rf__sheet-body');
-      body.replaceChildren();
+    /* ---------------------------------------------------------------- render */
+
+    /* One collapsible group per filter. The same groups sit in the sidebar on desktop and move
+       into the drawer below 990px (placeGroups), so there is one set of controls to keep in step. */
+    renderGroups() {
+      const host = this.querySelector('.rf__groups');
+      host.replaceChildren();
       this.filters.forEach((filter, i) => {
         const details = document.createElement('details');
         details.className = 'rf__group';
-        if (this.active(filter)) details.open = true;
+        details.open = i < OPEN_GROUPS || this.active(filter);
         const summary = document.createElement('summary');
         summary.className = 'rf__group-summary';
         const name = document.createElement('span');
+        name.className = 'rf__group-name';
         name.textContent = filter.label;
         const badge = document.createElement('span');
         badge.className = 'rf__badge';
@@ -471,27 +482,42 @@
         summary.append(name, badge, this.caret());
         const panel = document.createElement('div');
         panel.className = 'rf__group-body';
-        const ref = this.panelContent(filter, panel, `m${i}`);
+        const ref = this.panelContent(filter, panel, `g${i}`);
         ref.trigger = summary;
         ref.badge = badge;
         details.append(summary, panel);
-        body.appendChild(details);
+        host.appendChild(details);
       });
+    }
 
+    placeGroups() {
+      const groups = this.querySelector('.rf__groups');
+      const target = DESKTOP.matches ? this.querySelector('.rf__side') : this.querySelector('.rf__sheet-body');
+      if (groups.parentElement !== target) target.appendChild(groups);
+      const sheet = this.querySelector('.rf__sheet');
+      if (DESKTOP.matches && sheet.open) this.closeSheet();
+    }
+
+    closeSheet() {
+      const sheet = this.querySelector('.rf__sheet');
+      if (typeof sheet.close === 'function') sheet.close();
+      else sheet.removeAttribute('open');
+    }
+
+    bindSheet() {
       const sheet = this.querySelector('.rf__sheet');
       this.querySelector('.rf__mobile-open').addEventListener('click', () => {
         if (typeof sheet.showModal === 'function') sheet.showModal();
         else sheet.setAttribute('open', '');
       });
-      const close = () => (typeof sheet.close === 'function' ? sheet.close() : sheet.removeAttribute('open'));
-      this.querySelector('.rf__sheet-close').addEventListener('click', close);
+      this.querySelector('.rf__sheet-close').addEventListener('click', () => this.closeSheet());
       this.querySelector('.rf__sheet-apply').addEventListener('click', () => {
-        close();
+        this.closeSheet();
         this.grid.scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
       this.querySelector('.rf__sheet-clear').addEventListener('click', () => this.clearAll());
       sheet.addEventListener('click', (event) => {
-        if (event.target === sheet) close();
+        if (event.target === sheet) this.closeSheet();
       });
     }
 
@@ -538,6 +564,10 @@
       if (filter.kind === 'range') {
         const wrap = document.createElement('div');
         wrap.className = 'rf__range';
+        const hist = document.createElement('div');
+        hist.className = 'rf__hist';
+        hist.setAttribute('aria-hidden', 'true');
+        ref.bars = Array.from({ length: BINS }, () => hist.appendChild(document.createElement('span')));
         const track = document.createElement('div');
         track.className = 'rf__track';
         const sliderLo = this.slider(filter, `${this.t.min} ${filter.label}`);
@@ -584,12 +614,31 @@
         scale.innerHTML = '<span></span><span></span>';
         scale.children[0].textContent = this.formatValue(filter, filter.min);
         scale.children[1].textContent = this.formatValue(filter, filter.max);
-        wrap.append(track, scale, boxes);
+        wrap.append(hist, track, scale, boxes);
         host.appendChild(wrap);
         Object.assign(ref, { lo, hi, sliderLo, sliderHi, track });
       } else {
         const list = document.createElement('ul');
         list.className = 'rf__options';
+        let more = null;
+        if (filter.options.length >= SEARCH_FROM) {
+          const find = document.createElement('input');
+          find.type = 'search';
+          find.className = 'rf__find';
+          find.placeholder = this.t.search || 'Search';
+          find.setAttribute('aria-label', `${this.t.search || 'Search'}: ${filter.label}`);
+          find.autocomplete = 'off';
+          find.addEventListener('input', () => {
+            const q = find.value.trim().toLocaleLowerCase(this.locale);
+            list.classList.toggle('is-searching', q !== '');
+            for (const li of list.children) {
+              const text = li.querySelector('.rf__option-label').textContent.toLocaleLowerCase(this.locale);
+              li.hidden = q !== '' && !text.includes(q);
+            }
+            if (more) more.hidden = q !== '';
+          });
+          host.appendChild(find);
+        }
         ref.boxes = filter.options.map((option, i) => {
           const li = document.createElement('li');
           li.className = 'rf__option';
@@ -612,7 +661,7 @@
         });
         host.appendChild(list);
         if (filter.options.length > VISIBLE_OPTIONS) {
-          const more = document.createElement('button');
+          more = document.createElement('button');
           more.type = 'button';
           more.className = 'rf__more';
           const label = () => (list.classList.contains('is-expanded') ? this.t.showLess : this.plural_('showAll', filter.options.length));
@@ -664,7 +713,7 @@
         if (!this.active(filter)) continue;
         const s = this.state.get(filter.id);
         if (filter.kind === 'range') {
-          chip(`${filter.label}: ${this.formatValue(filter, s.lo)} – ${this.formatValue(filter, s.hi)}`, () => this.clear(filter));
+          chip(`${filter.label}: ${this.rangeText(filter, s.lo, s.hi)}`, () => this.clear(filter));
         } else {
           for (const code of s.set) {
             const option = filter.options.find((o) => o.code === code);
@@ -683,53 +732,12 @@
       host.hidden = !any;
     }
 
-    /* ----------------------------------------------------------- open/close */
-
-    openPanel(field, open) {
-      for (const other of this.querySelectorAll('.rf__field.is-open')) {
-        if (other !== field) this.closePanel(other);
-      }
-      if (!open) return this.closePanel(field);
-      const trigger = field.querySelector('.rf__trigger');
-      const panel = field.querySelector('.rf__panel');
-      field.classList.add('is-open');
-      trigger.setAttribute('aria-expanded', 'true');
-      panel.hidden = false;
-      panel.classList.remove('rf__panel--right');
-      const rect = panel.getBoundingClientRect();
-      if (rect.right > document.documentElement.clientWidth - 8) panel.classList.add('rf__panel--right');
-      const first = panel.querySelector('input:not([type=range]), button');
-      if (first) first.focus({ preventScroll: true });
-    }
-
-    closePanel(field, focusTrigger = false) {
-      const trigger = field.querySelector('.rf__trigger');
-      field.classList.remove('is-open');
-      trigger.setAttribute('aria-expanded', 'false');
-      field.querySelector('.rf__panel').hidden = true;
-      if (focusTrigger) trigger.focus();
-    }
+    /* ---------------------------------------------------------------- global */
 
     bindGlobal() {
-      document.addEventListener('click', (event) => {
-        for (const field of this.querySelectorAll('.rf__field.is-open')) {
-          if (!field.contains(event.target)) this.closePanel(field);
-        }
-      });
-      this.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') return;
-        const field = event.target.closest?.('.rf__field.is-open');
-        if (field) {
-          event.stopPropagation();
-          this.closePanel(field, true);
-        }
-      });
       this.querySelector('.rf__empty-clear').addEventListener('click', () => this.clearAll());
-      MOBILE.addEventListener?.('change', () => {
-        for (const field of this.querySelectorAll('.rf__field.is-open')) this.closePanel(field);
-        const sheet = this.querySelector('.rf__sheet');
-        if (!MOBILE.matches && sheet.open) sheet.close?.();
-      });
+      this.querySelector('.rf__side-clear').addEventListener('click', () => this.clearAll());
+      DESKTOP.addEventListener?.('change', () => this.placeGroups());
     }
   }
 

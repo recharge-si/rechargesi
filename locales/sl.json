@@ -376,6 +376,7 @@
       "sold_out": "Razprodano",
       "min": "Od",
       "max": "Do",
+      "search": "Išči",
       "show_less": "Pokaži manj",
       "remove_filter": "Odstrani filter {{ label }}",
       "sort_label": "Razvrsti:",

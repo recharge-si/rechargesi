@@ -146,15 +146,16 @@ export function page({ products, lang, title }) {
 html{font-size:62.5%}body{margin:0;font-family:var(--font-body-family);font-size:1.6rem;color:rgb(var(--color-foreground));background:#fff}
 .page-width{max-width:var(--page-width);margin:0 auto;padding:0 1.5rem}@media (min-width:750px){.page-width{padding:0 5rem}}
 h1{font-size:3rem;margin:2rem 0 0}
-.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6rem;list-style:none;margin:0;padding:0}@media (max-width:749px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6rem;list-style:none;margin:0;padding:0}@media (max-width:1399px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:749px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hcard img,.hcard__ph{width:100%;aspect-ratio:1;object-fit:contain;background:#f3f3f3;display:block}.hcard__title{font-weight:700;font-size:1.4rem;margin:.8rem 0 .2rem}.hcard__price{margin:0;font-size:1.3rem}
 </style>
 <link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/recharge.css">
 </head><body><main><div class="page-width"><h1>${escapeHtml(title)}</h1></div>
+<div class="rf-layout page-width">
 ${toolbar}
 <div class="product-grid-container"><div class="collection page-width"><ul id="product-grid" class="hgrid">
 ${items}
-</ul></div></div></main></body></html>`;
+</ul></div></div></div></main></body></html>`;
 }
 
 export function createHarness({ catalog, port = 4848 }) {

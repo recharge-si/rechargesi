@@ -41,6 +41,11 @@ async function open(page, typeId, query = '') {
   await page.waitForSelector('recharge-filters.rf--ready', { timeout: 10000 });
 }
 
+// Opens a filter group unless it already is.
+async function openGroup(group) {
+  if (!(await group.evaluate((d) => d.open))) await group.locator('summary').click();
+}
+
 // What the page shows, read back from the items' own data.
 const visible = (page) =>
   page.$$eval('#product-grid > li', (lis) =>
@@ -58,7 +63,7 @@ try {
   await open(page, TYPES.boards);
   const all = await visible(page);
   check('boards: every product shown at first', all.length === harness.products.filter((p) => p.path.includes(TYPES.boards)).length, `${all.length}`);
-  const labels = await page.$$eval('.rf__fields .rf__trigger > span:first-child', (s) => s.map((x) => x.textContent));
+  const labels = await page.$$eval('.rf__side .rf__group-name', (s) => s.map((x) => x.textContent));
   check('boards: sheet filters present (sl)', ['Dolžina', 'Fin box', 'Proizvajalec', 'Cena'].every((l) => labels.includes(l)), labels.join(', '));
   check('boards: no filter for a field no board has', !labels.includes('Velikost jadra'));
   const countText = await page.textContent('.rf__count');
@@ -69,8 +74,8 @@ try {
   // Fin box: tick the first option, every visible board must have it.
   const finIdx = labels.indexOf('Fin box');
   if (finIdx >= 0) {
-    const field = page.locator('.rf__fields .rf__field').nth(finIdx);
-    await field.locator('.rf__trigger').click();
+    const field = page.locator('.rf__side .rf__group').nth(finIdx);
+    await openGroup(field);
     const firstOption = field.locator('.rf__option input').first();
     const code = await firstOption.getAttribute('value');
     const expected = Number((await field.locator('.rf__option-count').first().textContent()).replace(/\D/g, ''));
@@ -79,19 +84,23 @@ try {
     check('fin box: count beside the option matches the result', shown.length === expected, `${shown.length} vs ${expected}`);
     check('fin box: every shown board has that fin box', shown.every((d) => (d.m.fin_box_types || []).flat().includes(code)), code);
     check('fin box: address carries the filter', page.url().includes(`rf.fin_box_types=${code}`), page.url());
-    check('fin box: field turns active', await field.locator('.rf__trigger.is-active').count() === 1);
+    check('fin box: group turns active', await field.locator('.rf__group-summary.is-active').count() === 1);
+    check('fin box: group shows the count', (await field.locator('.rf__badge').textContent()) === '1');
     await page.waitForTimeout(450);
     await page.screenshot({ path: path.join(SHOTS, 'boards-finbox-open.png') });
-    await page.keyboard.press('Escape');
-    check('escape closes the panel', await field.locator('.rf__panel').isHidden());
+    check('sidebar sits left of the grid', await page.evaluate(() => {
+      const side = document.querySelector('.rf__side').getBoundingClientRect();
+      const grid = document.getElementById('product-grid').getBoundingClientRect();
+      return side.width > 0 && side.right <= grid.left;
+    }));
   } else check('fin box filter present on boards', false, labels.join(', '));
 
   // Length range, typed (boards store length in cm; no windsurf board has a volume yet).
   const lenIdx = labels.indexOf('Dolžina');
   if (lenIdx >= 0) {
     await open(page, TYPES.boards);
-    const field = page.locator('.rf__fields .rf__field').nth(lenIdx);
-    await field.locator('.rf__trigger').click();
+    const field = page.locator('.rf__side .rf__group').nth(lenIdx);
+    await openGroup(field);
     await field.locator('.rf__num--lo input').fill('300');
     await field.locator('.rf__num--hi input').fill('400');
     await field.locator('.rf__num--hi input').press('Enter');
@@ -99,6 +108,9 @@ try {
     const toCm = (x) => (Array.isArray(x) ? (/^(mm|millimeters)$/i.test(x[1]) ? x[0] / 10 : /^(m|meters)$/i.test(x[1]) ? x[0] * 100 : x[0]) : x);
     const inRange = shown.every((d) => (d.m.length_cm || []).some((x) => toCm(x) >= 299.75 && toCm(x) <= 400.25));
     check('length 300–400 cm: every shown board has a size in range', shown.length > 0 && inRange, `${shown.length} shown`);
+    const bars = await field.locator('.rf__hist > span').count();
+    const inBars = await field.locator('.rf__hist > span.is-in').count();
+    check('length: histogram marks the chosen range', bars > 0 && inBars > 0 && inBars < bars, `${inBars}/${bars}`);
     const chip = await page.textContent('.rf__active');
     check('length: chip shows the range', /Dolžina: 300/.test(chip), chip.trim());
     await page.waitForTimeout(450);
@@ -126,20 +138,20 @@ try {
 
   /* ----------------------------------------------------------------- sails */
   await open(page, TYPES.sails);
-  const sailLabels = await page.$$eval('.rf__fields .rf__trigger > span:first-child', (s) => s.map((x) => x.textContent));
+  const sailLabels = await page.$$eval('.rf__side .rf__group-name', (s) => s.map((x) => x.textContent));
   check('sails: sail size filter', sailLabels.includes('Velikost jadra'), sailLabels.join(', '));
   await page.waitForTimeout(450);
     await page.screenshot({ path: path.join(SHOTS, 'sails-desktop.png') });
 
   /* ----------------------------------------------------------------- masts */
   await open(page, TYPES.masts);
-  const mastLabels = await page.$$eval('.rf__fields .rf__trigger > span:first-child', (s) => s.map((x) => x.textContent));
+  const mastLabels = await page.$$eval('.rf__side .rf__group-name', (s) => s.map((x) => x.textContent));
   check('masts: curve and carbon', ['Krivulja', 'Delež karbona'].every((l) => mastLabels.includes(l)), mastLabels.join(', '));
 
   /* ------------------------------------------------------------------ kite */
   if (TYPES.kite) {
     await open(page, TYPES.kite, '?lang=en');
-    const kiteLabels = await page.$$eval('.rf__fields .rf__trigger > span:first-child', (s) => s.map((x) => x.textContent));
+    const kiteLabels = await page.$$eval('.rf__side .rf__group-name', (s) => s.map((x) => x.textContent));
     check('kite (en): its own filters, in English', kiteLabels.length > 0 && kiteLabels.includes('Brand'), kiteLabels.join(', '));
     check('english count', /product/.test(await page.textContent('.rf__count')));
   }
@@ -148,15 +160,16 @@ try {
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   phone.on('pageerror', (e) => errors.push(String(e)));
   await open(phone, TYPES.boards);
-  check('phone: fields hidden, Filters button shown', (await phone.isHidden('.rf__fields')) && (await phone.isVisible('.rf__mobile-open')));
+  check('phone: sidebar hidden, Filters button shown', (await phone.isHidden('.rf__side')) && (await phone.isVisible('.rf__mobile-open')));
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check('phone: no sideways scroll', overflow <= 0, `${overflow}px`);
   await phone.waitForTimeout(450);
   await phone.screenshot({ path: path.join(SHOTS, 'boards-phone.png') });
   await phone.click('.rf__mobile-open');
   check('phone: sheet opens', await phone.isVisible('.rf__sheet'));
-  await phone.locator('.rf__group').first().locator('summary').click();
-  const box = phone.locator('.rf__group').first().locator('.rf__option input').first();
+  const firstList = phone.locator('.rf__sheet .rf__group:has(.rf__option)').first();
+  await openGroup(firstList);
+  const box = firstList.locator('.rf__option input').first();
   if (await box.count()) {
     await box.check();
     const btn = await phone.textContent('.rf__sheet-apply');

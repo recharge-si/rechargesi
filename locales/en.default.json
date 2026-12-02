@@ -352,6 +352,7 @@
       "sold_out": "Sold out",
       "min": "From",
       "max": "To",
+      "search": "Search",
       "show_less": "Show less",
       "remove_filter": "Remove filter {{ label }}",
       "sort_label": "Sort:",

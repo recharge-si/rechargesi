@@ -1,8 +1,10 @@
 {%- doc -%}
-  The collection filter toolbar (assets/recharge-filters.js): one field per filter the
-  collection's products have values for, a sort field and the product count. Filters run in
-  the browser over every product on the page, so there is no limit on how many there are.
-  Rendered by main-collection-product-grid only when the collection fits on one page.
+  The collection filters (assets/recharge-filters.js): a sidebar with one group per filter the
+  collection's products have values for, and above the grid the product count, active filters
+  and sort. Filters run in the browser over every product on the page, so there is no limit on
+  how many there are. Below 990px the same groups open in a drawer from a Filters button.
+  Rendered by main-collection-product-grid only when the collection fits on one page, inside
+  a `.rf-layout` wrapper that also holds the product grid.
 
   Plural strings are rendered for 1, 2, 3 and 5 (one, two, few, other in Slovenian); the script
   picks the form with Intl.PluralRules and puts the real number in.
@@ -28,6 +30,7 @@
     "min": {{ 'sections.recharge_filters.min' | t | json }},
     "max": {{ 'sections.recharge_filters.max' | t | json }},
     "showLess": {{ 'sections.recharge_filters.show_less' | t | json }},
+    "search": {{ 'sections.recharge_filters.search' | t | json }},
     "removeFilter": {{ 'sections.recharge_filters.remove_filter' | t: label: '__LABEL__' | json }},
     "sortLabel": {{ 'sections.recharge_filters.sort_label' | t | json }},
     "sort": {
@@ -60,7 +63,7 @@
 {{ 'component-recharge-filters.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'recharge-filters.js' | asset_url }}" defer="defer"></script>
 <recharge-filters
-  class="rf page-width"
+  class="rf"
   data-grid="{{ grid_id }}"
   data-lang="{{ request.locale.iso_code }}"
   data-currency="{{ cart.currency.iso_code }}"
@@ -69,20 +72,32 @@
   <script type="application/json" class="rf-strings">
     {{ strings }}
   </script>
-  <div class="rf__bar">
-    <button type="button" class="rf__mobile-open" aria-haspopup="dialog" hidden>
-      {{- 'icon-filter.svg' | inline_asset_content -}}
-      <span class="rf__mobile-open-label">{{ 'sections.recharge_filters.filters' | t }}</span>
-    </button>
-    <div class="rf__fields" role="group" aria-label="{{ 'sections.recharge_filters.filters' | t | escape }}"></div>
-    <p class="rf__count" role="status" aria-live="polite"></p>
-    <label class="rf__sort">
-      <span class="rf__sort-label">{{ 'sections.recharge_filters.sort_label' | t }}</span>
-      <select class="rf__sort-select"></select>
-      {{- 'icon-caret.svg' | inline_asset_content -}}
-    </label>
+  <aside class="rf__side" aria-labelledby="{{ grid_id }}-rf-title">
+    <div class="rf__side-head">
+      <h2 class="rf__side-title" id="{{ grid_id }}-rf-title">{{ 'sections.recharge_filters.filters' | t }}</h2>
+      <button type="button" class="rf__side-clear" hidden>{{ 'sections.recharge_filters.clear_all' | t }}</button>
+    </div>
+    <div class="rf__groups"></div>
+  </aside>
+  <div class="rf__top">
+    <div class="rf__bar">
+      <button type="button" class="rf__mobile-open" aria-haspopup="dialog" hidden>
+        {{- 'icon-filter.svg' | inline_asset_content -}}
+        <span class="rf__mobile-open-label">{{ 'sections.recharge_filters.filters' | t }}</span>
+      </button>
+      <p class="rf__count" role="status" aria-live="polite"></p>
+      <label class="rf__sort">
+        <span class="rf__sort-label">{{ 'sections.recharge_filters.sort_label' | t }}</span>
+        <select class="rf__sort-select"></select>
+        {{- 'icon-caret.svg' | inline_asset_content -}}
+      </label>
+    </div>
+    <div class="rf__active" hidden></div>
+    <p class="rf__empty" hidden>
+      <span>{{ 'sections.recharge_filters.empty' | t }}</span>
+      <button type="button" class="rf__empty-clear">{{ 'sections.recharge_filters.clear_all' | t }}</button>
+    </p>
   </div>
-  <div class="rf__active" hidden></div>
   <dialog class="rf__sheet" aria-label="{{ 'sections.recharge_filters.filters' | t | escape }}">
     <div class="rf__sheet-head">
       <h2 class="rf__sheet-title">{{ 'sections.recharge_filters.filters' | t }}</h2>
@@ -96,8 +111,4 @@
       <button type="button" class="rf__sheet-apply"></button>
     </div>
   </dialog>
-  <p class="rf__empty" hidden>
-    <span>{{ 'sections.recharge_filters.empty' | t }}</span>
-    <button type="button" class="rf__empty-clear">{{ 'sections.recharge_filters.clear_all' | t }}</button>
-  </p>
 </recharge-filters>
